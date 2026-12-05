@@ -60,7 +60,10 @@ describe('site-registry', () => {
 })
 
 describe('自訂規則', () => {
-  const RULE: SiteRule = { containerSelector: '#reader', imageSelector: ':scope > div.page-item img' }
+  const RULE: SiteRule = {
+    containerSelector: '#reader',
+    imageSelector: ':scope > div.page-item img',
+  }
 
   beforeEach(() => {
     fakeBrowser.reset()

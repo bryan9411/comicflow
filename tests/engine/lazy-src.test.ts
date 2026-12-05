@@ -10,17 +10,13 @@ function img(attrs: Record<string, string>): HTMLImageElement {
 }
 
 describe('resolveImageSrc：懶載入屬性', () => {
-  it.each([
-    'data-src',
-    'data-original',
-    'data-lazy-src',
-    'data-lazy',
-    'data-echo',
-    'data-url',
-  ])('讀取 %s', (attr) => {
-    const el = img({ [attr]: 'https://cdn.example.com/p1.jpg', src: 'loading.gif' })
-    expect(resolveImageSrc(el, BASE)).toBe('https://cdn.example.com/p1.jpg')
-  })
+  it.each(['data-src', 'data-original', 'data-lazy-src', 'data-lazy', 'data-echo', 'data-url'])(
+    '讀取 %s',
+    (attr) => {
+      const el = img({ [attr]: 'https://cdn.example.com/p1.jpg', src: 'loading.gif' })
+      expect(resolveImageSrc(el, BASE)).toBe('https://cdn.example.com/p1.jpg')
+    },
+  )
 
   it('依規定順序取第一個：data-src 優先於 data-original', () => {
     const el = img({ 'data-original': '/b.jpg', 'data-src': '/a.jpg' })
@@ -75,7 +71,10 @@ describe('resolveImageSrc：src 與佔位圖', () => {
   })
 
   it.each([
-    ['data: 佔位圖', 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'],
+    [
+      'data: 佔位圖',
+      'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+    ],
     ['loading 檔名', '/static/loading.gif'],
     ['placeholder 檔名', '/img/placeholder-dark.png'],
     ['blank 檔名', '/blank.gif'],

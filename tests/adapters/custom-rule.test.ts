@@ -39,7 +39,10 @@ describe('buildRuleFromImage', () => {
     '點 #reader 中的 %s 都能取回全部 6 頁，不含側欄與廣告',
     (fragment) => {
       const rule = buildRuleFromImage(imageBySrc(doc, fragment), BASE)
-      expect(rule).toEqual({ containerSelector: '#reader', imageSelector: ':scope > div.page-item img' })
+      expect(rule).toEqual({
+        containerSelector: '#reader',
+        imageSelector: ':scope > div.page-item img',
+      })
       expect(srcs(doc, rule)).toEqual(READER_PAGES)
     },
   )
@@ -79,7 +82,9 @@ describe('buildRuleFromImage', () => {
 
 describe('containerSelectorOf', () => {
   it('沒有 id 與 class 時退回標籤路徑', () => {
-    const doc = parse('<body><div><main><p><img src="/1.jpg"><img src="/2.jpg"></p></main></div></body>')
+    const doc = parse(
+      '<body><div><main><p><img src="/1.jpg"><img src="/2.jpg"></p></main></div></body>',
+    )
     expect(containerSelectorOf(doc.querySelector('p')!)).toBe('body > div > main > p')
   })
 
@@ -107,7 +112,9 @@ describe('applyRule', () => {
     const doc = parse(`<body><div id="pages">
       <img src="/1.jpg" width="800" height="1200"><img src="/2.jpg"><img src="/1.jpg">
     </div></body>`)
-    expect(applyRule(doc, { containerSelector: '#pages', imageSelector: ':scope > img' }, BASE)).toEqual([
+    expect(
+      applyRule(doc, { containerSelector: '#pages', imageSelector: ':scope > img' }, BASE),
+    ).toEqual([
       { index: 0, src: `${ORIGIN}/1.jpg`, width: 800, height: 1200 },
       { index: 1, src: `${ORIGIN}/2.jpg` },
     ])
@@ -115,13 +122,20 @@ describe('applyRule', () => {
 
   it('選擇器無效或找不到容器時回傳空陣列', () => {
     const doc = parse(customRuleHtml)
-    expect(applyRule(doc, { containerSelector: '#missing', imageSelector: 'img' }, BASE)).toEqual([])
-    expect(applyRule(doc, { containerSelector: '#reader[', imageSelector: 'img' }, BASE)).toEqual([])
+    expect(applyRule(doc, { containerSelector: '#missing', imageSelector: 'img' }, BASE)).toEqual(
+      [],
+    )
+    expect(applyRule(doc, { containerSelector: '#reader[', imageSelector: 'img' }, BASE)).toEqual(
+      [],
+    )
   })
 })
 
 describe('customRuleAdapter', () => {
-  const rule: SiteRule = { containerSelector: '#reader', imageSelector: ':scope > div.page-item img' }
+  const rule: SiteRule = {
+    containerSelector: '#reader',
+    imageSelector: ':scope > div.page-item img',
+  }
 
   it('回傳 custom 來源、標題與前後話', async () => {
     const result = await customRuleAdapter(rule).detect(parse(customRuleHtml), new URL(BASE))
@@ -137,7 +151,11 @@ describe('customRuleAdapter', () => {
 
   it('registry 優先採用自訂規則；規則失效時退回通用引擎', async () => {
     const url = new URL(BASE)
-    const custom = await runDetection(resolveDetector(url, customRuleAdapter(rule)), parse(customRuleHtml), url)
+    const custom = await runDetection(
+      resolveDetector(url, customRuleAdapter(rule)),
+      parse(customRuleHtml),
+      url,
+    )
     expect(custom.adapter.id).toBe('custom')
 
     const fallback = await runDetection(

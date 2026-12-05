@@ -7,3 +7,6 @@ pnpm-lock.yaml
 .output/
 .wxt/
 .codegraph/
+
+# 測試樣本維持原始內容（測試讀取原文，重排可能改變結果）
+tests/fixtures/

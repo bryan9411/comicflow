@@ -143,10 +143,14 @@ describe('過濾規則', () => {
   })
 
   it('同網站的子網域不算外站連結', () => {
-    expect(isInForeignLink(imgIn('<a href="https://m.example.com/x"><img></a>'), PAGE_URL)).toBe(false)
+    expect(isInForeignLink(imgIn('<a href="https://m.example.com/x"><img></a>'), PAGE_URL)).toBe(
+      false,
+    )
     expect(isInForeignLink(imgIn('<a href="/next"><img></a>'), PAGE_URL)).toBe(false)
     expect(isInForeignLink(imgIn('<a href="javascript:void(0)"><img></a>'), PAGE_URL)).toBe(false)
-    expect(isInForeignLink(imgIn('<a href="https://ads.other.net/"><img></a>'), PAGE_URL)).toBe(true)
+    expect(isInForeignLink(imgIn('<a href="https://ads.other.net/"><img></a>'), PAGE_URL)).toBe(
+      true,
+    )
   })
 
   it('siteKey 處理常見的第二層網域', () => {
