@@ -17,7 +17,7 @@ Chrome 線上漫畫純淨閱讀擴充套件（Manifest V3）：點擊授權後�
 
 1. 用 `grep -n -m1 -E '^  - \[ \]' docs/STATUS.md` 找第一個未勾選的項目，不要整份讀 STATUS.md。從編號推得切片文件：`X-Y-NN` → `docs/slices/slice-X-Y.md`；`X-0-NN` → `docs/slices/slice-X.md`。
 2. 如果是 👤 人工項目：不要實作，說明需要使用者做什麼、完成後要提供什麼，然後停下。
-3. 只讀那一支切片文件與它「必讀」列出的資料，不讀其他切片文件。需要了解既有程式碼時直接讀原始碼。
+3. 只讀那一支切片文件與它「必讀」列出的資料，不讀其他切片文件。需要了解既有程式碼時先用 CodeGraph 查詢（見「節省讀取量」），查不到再讀原始碼。
 4. 只實作這一個 Commit。檔案數超過上限（8 支）時先停下，提出拆成 `a`、`b`、`c` 的方案（例如 `2-3-01a`、`2-3-01b`），使用者同意後更新 STATUS.md 與切片文件再繼續。切片文件標示「UI：是」時，先啟用 frontend-design skill。
 5. 執行切片文件的「驗證」，以及專案的 `pnpm lint`、`pnpm typecheck`、`pnpm test`（1-1-02 完成後可用）。
 6. 在 STATUS.md 勾選這個 Commit；子切片的最後一個 Commit 也勾選子切片。只讀該行附近（步驟 1 的行號搭配 offset／limit）再修改，和程式碼放在同一個 commit。
@@ -25,9 +25,10 @@ Chrome 線上漫畫純淨閱讀擴充套件（Manifest V3）：點擊授權後�
 
 ## 節省讀取量
 
+- 查詢或理解既有程式碼時，優先使用 CodeGraph MCP（`codegraph_explore`，一次取得相關符號的原始碼與呼叫關係）；查不到、或要查的是 CodeGraph 不索引的內容（設定檔、文件、預覽稿）時，再改用 grep／讀檔。
 - PROMPT.md 先用 `grep -n '^# \|^## ' docs/PROMPT.md` 找章節行號，再用 offset／limit 只讀需要的段落。
 - 預覽稿 HTML 很長，只讀切片文件指名的那一份；先 grep 關鍵字（例如 `HUD`、`閱讀設定`）找到區塊再讀附近。
-- 大型原始碼先 grep 再讀需要的範圍。
+- 大型原始碼在 CodeGraph 查不到時，先 grep 再讀需要的範圍。
 
 ## 檔案數計算
 
