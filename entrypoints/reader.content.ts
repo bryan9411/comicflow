@@ -42,7 +42,7 @@ export default defineContentScript({
       )
     const controller = detection.then(({ result, adapter }) => {
       console.info('[ComicFlow] detect', adapter.id, result)
-      return createController(result)
+      return createController(result, { purifySelectors: adapter.purifySelectors ?? [] })
     })
 
     controller.then(

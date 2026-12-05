@@ -48,3 +48,21 @@ export function isCanvasReader(
   const viewportArea = viewport.width * viewport.height
   return sizes.some((s) => s.width * s.height >= viewportArea * CANVAS_VIEWPORT_RATIO)
 }
+
+/**
+ * 頁面上符合閱讀畫布條件的 canvas（寬 ≥ 300px、高 ≥ 400px，或佔視窗面積 ≥ 40%），
+ * 降級模式用來保留它們與其祖先元素。只量測尺寸，不讀取像素。
+ */
+export function readerCanvases(
+  doc: Document,
+  viewport: Viewport | null = viewportOf(doc),
+): HTMLCanvasElement[] {
+  const viewportArea = viewport ? viewport.width * viewport.height : Infinity
+  return Array.from(doc.querySelectorAll('canvas')).filter((canvas) => {
+    const s = canvasSize(canvas)
+    return (
+      (s.width >= CANVAS_MIN_WIDTH && s.height >= CANVAS_MIN_HEIGHT) ||
+      s.width * s.height >= viewportArea * CANVAS_VIEWPORT_RATIO
+    )
+  })
+}
