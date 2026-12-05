@@ -70,7 +70,7 @@
 
 ### 1-2-03 spike: 下一話預取與快取命中驗證
 - **UI**：否
-- **預計檔案**（3）：`src/spike/prefetch-probe.ts`、`entrypoints/reader.content.ts`、`docs/design/spike-notes.md`
+- **預計檔案**（4）：`src/spike/prefetch-probe.ts`、`entrypoints/reader.content.ts`、`entrypoints/background.ts`、`docs/design/spike-notes.md`（背景腳本負責跳轉後試注入，檢查 activeTab 是否被收回）
 - **實作重點**：
   - 依 1-2-02 找到的下一話網址，比較兩種預取：A. 插入 `<link rel="prefetch" href="下一話">`；B. `fetch(下一話, { credentials: 'include' })` 並解析出前 3 張圖網址後 `new Image()` 預載。
   - 在 Console 提供 `__comicflowSpike.prefetch('A'|'B')` 與 `__comicflowSpike.go()`（`location.assign`）兩個指令，讓使用者分別測試。

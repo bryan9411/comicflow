@@ -73,3 +73,47 @@
 ### 實機結果
 
 （1-2-H2 填寫）
+
+## 1-2-03 下一話預取與快取命中
+
+### 事前觀察（curl，2026-12-05）
+
+- 章節 HTML 的回應標頭：`cache-control: private`、`pragma: No-Cache`，`last-modified` 等於回應時間（而且不是標準的 HTTP 日期格式），沒有 `max-age`、`ETag`。依 HTTP 快取規則，`fetch` 存進快取的 HTML 在跳轉時**應該不算新鮮**，會重新向伺服器要；`<link rel="prefetch">` 在 Chrome 有 5 分鐘內不檢查新鮮度的例外，預期 A 比較可能命中。以實機為準。
+- 不帶 Cookie 的 curl 連續抓同一話，第二次就拿到「應版權方要求已刪除」頁（約 4 KB），站方會依請求特徵回不同內容。`fetch` 預取在瀏覽器內帶著 Cookie，預期拿得到正常頁，但要看實機輸出的 `bytes`、`imageCount`。
+- `unpackPacker`／`extractImageUrls` 以 1-2-02 時抓下的 `/m191225/`、`/m1603864/` HTML 驗證，分別解出 52、180 個圖片網址（後者瀏覽器中看到 75 張，原因待實機確認），`findNextChapterUrl` 取得 `/m191589/`、`/m1603865/`。
+- 圖片網址帶 `key=`。若每次請求 HTML 時 `key` 都不同，B 預載的圖片網址就和跳轉後頁面實際載入的網址不同，必定不會命中。抵達報告中的 `preloaded[].sameAsPage` 會回答這點。
+
+### 探勘程式
+
+- `src/spike/prefetch-probe.ts`
+  - `__comicflowSpike.prefetch('A' | 'B', 網址?)`：預設網址是本頁「下一章」（`.view-bottom-bar`），最新一話（`-end/`）會先警告。
+    - A：插入帶 `data-comicflow` 的 `<link rel="prefetch">`，印出 `load`／`error` 與耗時。
+    - B：`fetch(下一話, { credentials: 'include' })`，印出狀態碼、HTML 長度、快取相關標頭、解出的圖片數，並用 `new Image()` 預載前 3 張。
+    - 兩者都把「從哪一話、預取到哪一話、方式、預載的圖片網址」寫進網站的 `sessionStorage`（`comicflow-spike-prefetch`），供跳轉後比對。
+  - `__comicflowSpike.go(網址?)`：先通知背景腳本「這個分頁要跳轉了」，再 `location.assign(下一話)`。
+  - 抵達下一話後，只要 ComicFlow 有注入（已記住網站會自動注入；未記住則開 Popup），Console 會印出 `[ComicFlow spike] 1-2-03 arrival`：
+    - `document`：`transferSize` 為 0 且 `decodedBodySize` 大於 0，或 `deliveryType` 為 `cache`，代表 HTML 來自快取。
+    - `firstPageImages`：頁面前 3 張圖的資源計時。跨網域圖片沒有 `Timing-Allow-Origin` 時大小都是 0，**以 Network 面板的 Size 欄為準**。
+    - `preloaded`：B 預載的網址與頁面實際網址是否相同（`sameAsPage`）。
+  - 背景腳本：收到通知後，在該分頁下一次載入完成時用 `scripting.executeScript` 注入一段只印 Console 的程式。
+    - 成功：**頁面** Console 出現「背景腳本在跳轉後成功注入（未記住網站，activeTab 仍有效）」。
+    - 失敗：**Service Worker** Console 出現「跳轉後注入失敗（activeTab 已收回）」與錯誤訊息（`chrome://extensions` → ComicFlow →「Service Worker」連結開啟）。
+
+### 實機步驟（1-2-H2）
+
+準備：`pnpm build` 後在 `chrome://extensions` 重新載入 `.output/chrome-mv3/`；開 DevTools → Network，**勾選 Preserve log、不要勾 Disable cache**；Console 也勾選 Preserve log。另開 ComicFlow 的 Service Worker DevTools。
+
+每次測試都用一個**還沒看過的**章節（例如 `/m191225/` 的下一話 `/m191589/`、再下一話……），避免之前的瀏覽已經把下一話放進快取。
+
+1. **A 方式，未記住網站**：先確認 Popup 的「記住此網站」沒有勾選。開一話 → 點 ComicFlow 圖示開 Popup 注入 → 關 Popup → Console 執行環境選「ComicFlow」→ `__comicflowSpike.prefetch('A')` → 看到 `prefetch A` 輸出後執行 `__comicflowSpike.go()`。
+   - 記下：Network 中下一話文件那一列的 Size 欄（`(prefetch cache)`／`(disk cache)`／一般大小）與 Time。
+   - 記下：頁面 Console 是否出現「背景腳本在跳轉後成功注入」，或 Service Worker Console 出現「跳轉後注入失敗」。
+   - 再開 Popup 注入一次，Console 會印出 `1-2-03 arrival`，整段複製。
+2. **B 方式，未記住網站**：換一個沒看過的章節，同上但執行 `__comicflowSpike.prefetch('B')`。
+   - 另外記下：Network 中預載的 3 張圖在跳轉後是否以 `(disk cache)`／`(memory cache)` 載入，或重新下載。
+3. **A 或 B，已記住網站**：勾選「記住此網站」後重複一次（跳轉後不用開 Popup，`arrival` 會自動印出），確認記住時抵達報告與注入都正常。
+4. **閱讀紀錄**：1-2-02 發現站方以 `POST /userdata.ashx` 寫入閱讀紀錄。在 Network 篩選 `userdata`，確認跳轉後下一話有送出這個請求（`cid` 為下一話）。網頁版沒有可見的閱讀紀錄入口（見 1-2-H1），以這個請求為準。
+
+### 實機結果
+
+（1-2-H2 填寫）

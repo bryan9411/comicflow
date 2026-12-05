@@ -1,5 +1,11 @@
 import { probeIsolatedWorld, testImageLoad } from '@/src/spike/manhuaren-probe'
 import { requestMainWorldProbe } from '@/src/spike/main-world-probe'
+import {
+  goNext,
+  prefetchNext,
+  reportArrival,
+  type PrefetchMethod,
+} from '@/src/spike/prefetch-probe'
 
 declare global {
   interface Window {
@@ -7,7 +13,11 @@ declare global {
     /** Popup 注入前先寫入，用來分辨注入來源。 */
     __comicflowInjectedBy?: 'popup'
     /** 技術驗證用的 Console 指令（在 DevTools 選擇 ComicFlow 的執行環境後呼叫）。1-3-02 刪除。 */
-    __comicflowSpike?: { probe: () => Promise<void> }
+    __comicflowSpike?: {
+      probe: () => Promise<void>
+      prefetch: (method: PrefetchMethod, url?: string) => Promise<void>
+      go: (url?: string) => Promise<void>
+    }
   }
 }
 
@@ -17,6 +27,9 @@ async function runSpikeProbe(): Promise<void> {
   const main = await requestMainWorldProbe().catch((error: unknown) => ({ error: String(error) }))
 
   const urls = main && 'imageUrls' in main ? main.imageUrls : []
+  // 技術驗證（1-2-03）：若這一頁是預取後跳轉過來的，先印出快取命中資訊（要在下方載入測試之前）。
+  reportArrival(urls)
+
   // 測試頁面尚未載入過的最後兩張，避免命中快取；分別用預設 Referer 與不帶 Referer。
   const [withReferrer, withoutReferrer] = urls.slice(-2)
   const imageLoad =
@@ -46,7 +59,7 @@ export default defineContentScript({
     window.__comicflowInjected = true
     console.info(`[ComicFlow] reader injected via ${source}`)
 
-    window.__comicflowSpike = { probe: runSpikeProbe }
+    window.__comicflowSpike = { probe: runSpikeProbe, prefetch: prefetchNext, go: goNext }
     void runSpikeProbe()
   },
 })
