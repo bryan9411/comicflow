@@ -73,10 +73,10 @@
 
 ## slice-4 Popup 設定面板
 
-- [ ] **slice-4-1 Popup 外框與啟動流程** → `docs/slices/slice-4-1.md`
+- [x] **slice-4-1 Popup 外框與啟動流程** → `docs/slices/slice-4-1.md`
   - [x] 4-1-01 feat: 設計 token、圖示與 Popup 基礎元件
   - [x] 4-1-02 feat: Preact Popup 外框與點擊啟動流程
-  - [ ] 4-1-03 feat: 記住此網站開關
+  - [x] 4-1-03 feat: 記住此網站開關
 - [ ] **slice-4-2 排版設定** → `docs/slices/slice-4-2.md`
   - [ ] 4-2-01 feat: 模式、方向與功能開關設定區
   - [ ] 4-2-02 feat: 設定即時套用到閱讀器

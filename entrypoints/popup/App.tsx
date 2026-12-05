@@ -2,11 +2,7 @@ import type { StatusResponse } from '@/src/core/messages'
 import { useTabStatus, type TabError } from '@/src/popup/useTabStatus'
 import { Toggle } from '@/src/ui/components/Toggle'
 import { Close, MenuBook, Warning } from '@/src/ui/icons'
-
-/** 標題列第二行用的網域：去掉 `www.`。 */
-function hostOf(origin: string): string {
-  return new URL(origin).hostname.replace(/^www\./, '')
-}
+import { SiteCard, hostOf } from './SiteCard'
 
 function Subtitle({ origin, status }: { origin: string | null; status: StatusResponse | null }) {
   if (!origin) return null
@@ -73,7 +69,7 @@ function immersiveDescription(loading: boolean, status: StatusResponse | null): 
 }
 
 export function App() {
-  const { origin, status, loading, error, setActive, remembered, rememberBusy, setRemembered } =
+  const { origin, status, loading, error, setActive, site, setRemembered, answerClearRule } =
     useTabStatus()
 
   return (
@@ -93,12 +89,15 @@ export function App() {
           />
           {/* 排版設定在 4-2-01 填入 */}
           <div class="popup-placeholder">設定載入中</div>
-          <Toggle
-            label="記住此網站"
-            checked={remembered}
-            disabled={loading || rememberBusy}
-            onChange={setRemembered}
-          />
+          {origin && !loading && (
+            <SiteCard
+              origin={origin}
+              status={status}
+              site={site}
+              onRememberChange={setRemembered}
+              onAnswerClearRule={answerClearRule}
+            />
+          )}
         </>
       )}
 

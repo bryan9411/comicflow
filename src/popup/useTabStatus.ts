@@ -2,16 +2,32 @@ import { useCallback, useEffect, useState } from 'preact/hooks'
 import { browser } from 'wxt/browser'
 import { injectReader } from '@/src/core/inject'
 import { sendToTab, type StatusResponse } from '@/src/core/messages'
+import { siteOriginOf } from '@/src/core/permissions'
 import {
-  hasSitePermission,
-  removeSitePermission,
-  requestSitePermission,
-  siteOriginOf,
-} from '@/src/core/permissions'
-import { forgetSite, getSite, rememberSite } from '@/src/core/site-registry'
+  clearRule,
+  forgetSiteWithPermission,
+  getRule,
+  readRemembered,
+  rememberSiteWithPermission,
+  type RememberResult,
+} from '@/src/core/site-registry'
 
 /** `restricted`：此頁面不允許擴充套件注入；`failed`：注入或通訊失敗。 */
 export type TabError = 'restricted' | 'failed'
+
+export type SiteError = NonNullable<RememberResult['error']>
+
+/** 「記住此網站」的狀態，一律與實際網站權限一致。 */
+export interface SiteState {
+  remembered: boolean
+  /** 讀取紀錄或權限操作進行中。 */
+  busy: boolean
+  error: SiteError | null
+  /** 剛取消記住、且此網站有「指給我看」的規則：詢問是否一併清除。 */
+  askClearRule: boolean
+}
+
+const INITIAL_SITE: SiteState = { remembered: false, busy: true, error: null, askClearRule: false }
 
 export interface TabState {
   tabId: number | null
@@ -60,28 +76,9 @@ async function startReader(): Promise<TabState> {
   return done({ status, error: null })
 }
 
-/**
- * 1-2-01 的記住此網站流程（4-1-03 改寫為 SiteCard）。
- * `permissions.request` 必須在任何 await 之前呼叫才保有使用者手勢；紀錄先寫入，
- * Popup 若因權限對話框被關閉，背景腳本仍能依權限變化完成註冊。
- */
-async function applyRemember(origin: string, remember: boolean): Promise<boolean> {
-  if (remember) {
-    const remembered = rememberSite(origin)
-    const granted = await requestSitePermission(origin)
-    await remembered
-    if (!granted) await forgetSite(origin)
-    return granted
-  }
-  await forgetSite(origin)
-  await removeSitePermission(origin)
-  return false
-}
-
 export function useTabStatus() {
   const [state, setState] = useState<TabState>(INITIAL)
-  const [remembered, setRememberedState] = useState(false)
-  const [rememberBusy, setRememberBusy] = useState(true)
+  const [site, setSite] = useState<SiteState>(INITIAL_SITE)
 
   useEffect(() => {
     let cancelled = false
@@ -94,11 +91,9 @@ export function useTabStatus() {
         if (cancelled) return
         setState(next)
         if (!next.origin || next.error) return
-        const site = await getSite(next.origin)
-        const granted = Boolean(site?.remembered) && (await hasSitePermission(next.origin))
+        const remembered = await readRemembered(next.origin)
         if (cancelled) return
-        setRememberedState(granted)
-        setRememberBusy(false)
+        setSite({ ...INITIAL_SITE, remembered, busy: false })
       })
       .catch((error: unknown) => console.error('[ComicFlow] 讀取網站紀錄失敗', error))
     return () => {
@@ -127,22 +122,50 @@ export function useTabStatus() {
     [state],
   )
 
-  /** 必須在點擊事件中同步呼叫（權限請求需要使用者手勢）。 */
+  /**
+   * 單站記憶開關。必須在點擊事件中同步呼叫（權限請求需要使用者手勢）。
+   * 紀錄寫入後由背景腳本監聽 storage／permissions 變化執行 syncContentScripts，
+   * 不在 Popup 內直接註冊，以免與背景的同步佇列重複註冊同一個 id。
+   */
   const setRemembered = useCallback(
     (remember: boolean) => {
       const { origin } = state
-      if (!origin || rememberBusy) return
-      setRememberedState(remember)
-      setRememberBusy(true)
-      applyRemember(origin, remember)
-        .then(setRememberedState, (error: unknown) => {
-          console.error('[ComicFlow] 更新記住此網站失敗', error)
-          setRememberedState(!remember)
+      if (!origin || site.busy) return
+      const pending = remember
+        ? rememberSiteWithPermission(origin)
+        : forgetSiteWithPermission(origin)
+      setSite({ remembered: remember, busy: true, error: null, askClearRule: false })
+      pending
+        .then(async ({ remembered, error }) => {
+          const askClearRule = !remember && !remembered ? Boolean(await getRule(origin)) : false
+          setSite({ remembered, busy: false, error: error ?? null, askClearRule })
         })
-        .finally(() => setRememberBusy(false))
+        .catch(async (error: unknown) => {
+          console.error('[ComicFlow] 更新記住此網站失敗', error)
+          const remembered = await readRemembered(origin).catch(() => !remember)
+          setSite({
+            remembered,
+            busy: false,
+            error: remember ? 'denied' : 'remove-failed',
+            askClearRule: false,
+          })
+        })
     },
-    [state, rememberBusy],
+    [state, site.busy],
   )
 
-  return { ...state, setActive, remembered, rememberBusy, setRemembered }
+  /** 回答「同時清除指給我看的規則？」。 */
+  const answerClearRule = useCallback(
+    (clear: boolean) => {
+      const { origin } = state
+      setSite((s) => ({ ...s, askClearRule: false }))
+      if (!clear || !origin) return
+      clearRule(origin).catch((error: unknown) => {
+        console.error('[ComicFlow] 清除自訂規則失敗', error)
+      })
+    },
+    [state],
+  )
+
+  return { ...state, setActive, site, setRemembered, answerClearRule }
 }

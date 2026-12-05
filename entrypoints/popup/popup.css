@@ -111,6 +111,137 @@ p {
   text-align: center;
 }
 
+/* ── 網站狀態卡片（預覽稿 04「單站記憶」） ── */
+.site-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-sm);
+  padding: var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container);
+  transition:
+    border-color var(--cf-dur-state) var(--cf-ease-state),
+    background-color var(--cf-dur-state) var(--cf-ease-state);
+}
+/* 已記住：緋紅外框標示這個網站會自動啟動 */
+.site-card[data-remembered] {
+  border-color: var(--cf-primary-container);
+  background: var(--cf-surface-container-high);
+}
+.site-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-gutter-md);
+}
+.site-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.site-card__name {
+  overflow: hidden;
+  color: var(--cf-on-surface);
+  font: var(--cf-type-title-sm);
+  letter-spacing: var(--cf-tracking-title-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-card__status {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.site-card[data-remembered] .site-card__status {
+  color: var(--cf-tertiary);
+}
+
+.site-card__switch {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--cf-gutter-sm);
+  cursor: pointer;
+}
+.site-card__switch[data-disabled] {
+  cursor: progress;
+}
+.site-card__switch[data-disabled] .cf-switch {
+  opacity: 0.6;
+}
+.site-card__switch-label {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  white-space: nowrap;
+}
+
+.site-card__live:empty {
+  display: none;
+}
+.site-card__error {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-gutter-xs);
+  color: var(--cf-accent);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.site-card__error svg {
+  flex-shrink: 0;
+}
+
+.site-card__confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-gutter-sm);
+  padding-top: var(--cf-gutter-sm);
+  border-top: 1px solid var(--cf-outline-variant);
+}
+.site-card__ask {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.site-card__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--cf-gutter-xs);
+}
+.site-card__btn {
+  padding: var(--cf-gutter-xs) var(--cf-gutter-sm);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container-low);
+  color: var(--cf-on-surface);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--cf-dur-state) var(--cf-ease-state),
+    border-color var(--cf-dur-state) var(--cf-ease-state);
+}
+.site-card__btn:hover {
+  background: var(--cf-surface-container-highest);
+}
+.site-card__btn--danger {
+  border-color: var(--cf-primary-container);
+  background: var(--cf-primary-container);
+  color: var(--cf-on-primary-container);
+}
+.site-card__btn--danger:hover {
+  border-color: var(--cf-primary-container);
+  background: var(--cf-primary-container);
+  filter: brightness(1.1);
+}
+.site-card__btn:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: var(--cf-focus-offset);
+}
+
 /* ── 受限頁面／失敗說明 ── */
 .popup-notice {
   display: flex;
