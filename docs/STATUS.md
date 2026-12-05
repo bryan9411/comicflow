@@ -61,10 +61,10 @@
 - [x] **slice-3-2 條漫模式** → `docs/slices/slice-3-2.md`
   - [x] 3-2-01 feat: 條漫連續捲動與置中閱讀寬度
   - [x] 3-2-02 feat: 統一圖片寬度與無縫拼接開關
-- [ ] **slice-3-3 單頁與雙頁並排** → `docs/slices/slice-3-3.md`
+- [x] **slice-3-3 單頁與雙頁並排** → `docs/slices/slice-3-3.md`
   - [x] 3-3-01 feat: 單頁模式適應螢幕高度
   - [x] 3-3-02 feat: 雙頁配對演算法
-  - [ ] 3-3-03 feat: 雙頁並排版面與閱讀方向
+  - [x] 3-3-03 feat: 雙頁並排版面與閱讀方向
 - [ ] **slice-3-4 快捷鍵與 HUD** → `docs/slices/slice-3-4.md`
   - [ ] 3-4-01 feat: 翻頁與捲動快捷鍵
   - [ ] 3-4-02 feat: Alt＋滾輪局部放大

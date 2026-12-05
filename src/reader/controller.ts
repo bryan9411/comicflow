@@ -18,6 +18,7 @@ import { readerCanvases } from '@/src/engine/canvas-detect'
 import { enterDegraded } from './degrade'
 import type { Keyboard } from './keyboard'
 import { createSingleLayout } from './layouts/single'
+import { createSpreadLayout } from './layouts/spread'
 import { createStripLayout } from './layouts/strip'
 import type { Layout } from './layouts/types'
 import { mountReader } from './mount'
@@ -46,13 +47,14 @@ export interface ControllerOptions {
   createLayout?: (mode: ReaderMode, viewport: HTMLElement) => Layout
 }
 
-/** 依閱讀模式建立版面。雙頁並排在 3-3-03 加入，在那之前先用條漫模式。 */
+/** 依閱讀模式建立版面。 */
 export function createLayoutFor(mode: ReaderMode, viewport: HTMLElement): Layout {
   switch (mode) {
     case 'single':
       return createSingleLayout(viewport)
-    case 'strip':
     case 'spread':
+      return createSpreadLayout(viewport)
+    case 'strip':
       return createStripLayout(viewport)
   }
 }

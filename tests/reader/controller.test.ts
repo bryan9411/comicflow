@@ -203,6 +203,7 @@ describe('createLayoutFor', () => {
     for (const [mode, cls] of [
       ['strip', 'cf-strip'],
       ['single', 'cf-single'],
+      ['spread', 'cf-spread'],
     ] as const) {
       const layout = createLayoutFor(mode, el)
       layout.render(CHAPTER.pages, { ...DEFAULT_SETTINGS, mode })
