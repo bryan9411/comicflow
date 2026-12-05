@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>測試漫畫 第 5 話 - ComicFlow 本機測試站</title>
+    <!--
+      通用偵測測試頁：12 張 data-src 懶載入的漫畫頁（寬度 720～1080 混雜），
+      夾雜導覽列、側欄推薦、留言區與懸浮下載提示。頁面本身不載入真圖，只顯示佔位圖。
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        background: #f4f4f5;
+        color: #27272a;
+      }
+      .top-nav {
+        position: sticky;
+        top: 0;
+        display: flex;
+        gap: 16px;
+        padding: 12px 24px;
+        background: #18181b;
+        color: #fafafa;
+      }
+      .top-nav a {
+        color: inherit;
+      }
+      .layout {
+        display: flex;
+        gap: 24px;
+        padding: 24px;
+      }
+      main {
+        flex: 1;
+        text-align: center;
+      }
+      .page-item img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto 8px;
+        background: #27272a;
+      }
+      .chapter-links {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin: 24px 0;
+      }
+      .sidebar {
+        width: 200px;
+      }
+      .sidebar img {
+        width: 100%;
+        height: auto;
+      }
+      .comments {
+        max-width: 720px;
+        margin: 32px auto;
+        text-align: left;
+      }
+      .comments img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+      }
+      .app-download {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        padding: 12px 16px;
+        background: #ef4444;
+        color: #fff;
+        border-radius: 8px;
+      }
+      .app-download a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top-nav">
+      <a href="/">首頁</a>
+      <a href="/list">漫畫列表</a>
+      <a href="/rank">排行榜</a>
+    </nav>
+
+    <div class="layout">
+      <main class="reader">
+        <h1>測試漫畫 第 5 話</h1>
+        <div class="chapter-links">
+          <a href="generic-lazy-0.html">上一話</a>
+          <a href="generic-lazy.html?p=2">下一頁</a>
+          <a href="generic-lazy-2.html">下一話</a>
+        </div>
+
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p1"
+            width="800"
+            height="1150"
+            alt="第 1 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p2"
+            width="800"
+            height="1150"
+            alt="第 2 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p3"
+            width="720"
+            height="1035"
+            alt="第 3 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p4"
+            width="720"
+            height="1035"
+            alt="第 4 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p5"
+            width="1080"
+            height="1552"
+            alt="第 5 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p6"
+            width="800"
+            height="1150"
+            alt="第 6 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p7"
+            width="760"
+            height="1092"
+            alt="第 7 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p8"
+            width="1080"
+            height="1552"
+            alt="第 8 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p9"
+            width="720"
+            height="1035"
+            alt="第 9 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p10"
+            width="800"
+            height="1150"
+            alt="第 10 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p11"
+            width="1080"
+            height="1552"
+            alt="第 11 頁"
+          />
+        </div>
+        <div class="page-item">
+          <img
+            class="lazy"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2327272a'/%3E%3C/svg%3E"
+            data-src="page.svg#p12"
+            width="760"
+            height="1092"
+            alt="第 12 頁"
+          />
+        </div>
+
+        <div class="chapter-links">
+          <a href="generic-lazy-0.html">上一話</a>
+          <a href="generic-lazy-2.html">下一話</a>
+        </div>
+
+        <section class="comments">
+          <h2>留言</h2>
+          <div class="comment-item">
+            <img src="page.svg#avatar" width="320" height="320" alt="" />
+            <p>這話好看！</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar recommend">
+        <h2>你可能也喜歡</h2>
+        <a href="/comic/456"><img src="page.svg#cover" width="320" height="460" alt="" /></a>
+        <a href="/comic/789"><img src="page.svg#cover" width="320" height="460" alt="" /></a>
+      </aside>
+    </div>
+
+    <div class="app-download">
+      <a href="/app">下載 App，看漫畫更順暢</a>
+    </div>
+  </body>
+</html>

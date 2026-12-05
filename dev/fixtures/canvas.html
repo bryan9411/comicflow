@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canvas 測試漫畫 第 3 話 | ComicFlow 本機測試站</title>
+    <!-- Canvas 測試頁：漫畫頁畫在 3 個 canvas 上，ComicFlow 應只做降級。 -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        background: #f4f4f5;
+        color: #27272a;
+      }
+      .top-nav {
+        display: flex;
+        gap: 16px;
+        padding: 12px 24px;
+        background: #18181b;
+        color: #fafafa;
+      }
+      .top-nav a {
+        color: inherit;
+      }
+      main {
+        text-align: center;
+        padding: 24px;
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto 8px;
+      }
+      .chapter-nav {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin: 24px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top-nav">
+      <a href="/">首頁</a>
+      <a href="/list">漫畫列表</a>
+    </nav>
+
+    <main>
+      <h1>Canvas 測試漫畫 第 3 話</h1>
+      <canvas class="comic-canvas" width="800" height="1150"></canvas>
+      <canvas class="comic-canvas" width="800" height="1150"></canvas>
+      <canvas class="comic-canvas" width="800" height="1150"></canvas>
+      <div class="chapter-nav">
+        <a href="canvas-2.html">上一話</a>
+        <a href="canvas-4.html">下一話</a>
+      </div>
+    </main>
+
+    <script>
+      document.querySelectorAll('canvas.comic-canvas').forEach((canvas, i) => {
+        const ctx = canvas.getContext('2d')
+        ctx.fillStyle = '#3f3f46'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.fillStyle = '#d4d4d8'
+        ctx.font = '700 160px ui-monospace, Menlo, monospace'
+        ctx.textAlign = 'center'
+        ctx.fillText(`C.${i + 1}`, canvas.width / 2, canvas.height / 2)
+      })
+    </script>
+  </body>
+</html>

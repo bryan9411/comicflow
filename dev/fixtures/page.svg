@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1150" viewBox="0 0 800 1150">
+  <!-- 本機測試頁用的灰階頁面；網址加上 #p1…#p12 顯示對應頁碼（:target） -->
+  <style>
+    .label { display: none; }
+    .label:target { display: inline; }
+    text { font: 700 160px ui-monospace, Menlo, monospace; fill: #d4d4d8; text-anchor: middle; }
+  </style>
+  <rect width="800" height="1150" fill="#3f3f46" />
+  <rect x="24" y="24" width="752" height="1102" fill="none" stroke="#71717a" stroke-width="4" />
+  <g id="p1" class="label"><text x="400" y="620">P.1</text></g>
+  <g id="p2" class="label"><text x="400" y="620">P.2</text></g>
+  <g id="p3" class="label"><text x="400" y="620">P.3</text></g>
+  <g id="p4" class="label"><text x="400" y="620">P.4</text></g>
+  <g id="p5" class="label"><text x="400" y="620">P.5</text></g>
+  <g id="p6" class="label"><text x="400" y="620">P.6</text></g>
+  <g id="p7" class="label"><text x="400" y="620">P.7</text></g>
+  <g id="p8" class="label"><text x="400" y="620">P.8</text></g>
+  <g id="p9" class="label"><text x="400" y="620">P.9</text></g>
+  <g id="p10" class="label"><text x="400" y="620">P.10</text></g>
+  <g id="p11" class="label"><text x="400" y="620">P.11</text></g>
+  <g id="p12" class="label"><text x="400" y="620">P.12</text></g>
+  <g id="cover" class="label"><text x="400" y="620">封面</text></g>
+  <g id="avatar" class="label"><text x="400" y="620">頭像</text></g>
+</svg>

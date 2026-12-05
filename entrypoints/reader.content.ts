@@ -1,4 +1,6 @@
-import { onMessage } from '@/src/core/messages'
+import { onMessage, type StatusResponse } from '@/src/core/messages'
+import type { DetectResult } from '@/src/core/types'
+import { detectGeneric } from '@/src/engine/detect'
 
 declare global {
   interface Window {
@@ -21,9 +23,29 @@ export default defineContentScript({
     window.__comicflowInjected = true
     console.info(`[ComicFlow] reader injected via ${source}`)
 
-    // 偵測與閱讀器在之後的子切片接上；ENTER_READER 等訊息目前回 not-implemented。
+    const result = detectGeneric(document, location.href)
+    console.info('[ComicFlow] detect', result)
+
+    // 閱讀器在之後的子切片接上；ENTER_READER 等訊息目前回 not-implemented。
     onMessage({
-      GET_STATUS: () => ({ injected: true, active: false, detect: 'pending' }),
+      GET_STATUS: () => statusOf(result),
     })
   },
 })
+
+function statusOf(result: DetectResult): StatusResponse {
+  switch (result.kind) {
+    case 'images':
+      return {
+        injected: true,
+        active: false,
+        detect: result.chapter.source,
+        title: result.chapter.title,
+        pageCount: result.chapter.pages.length,
+      }
+    case 'canvas':
+      return { injected: true, active: false, detect: 'canvas', title: result.title }
+    case 'none':
+      return { injected: true, active: false, detect: 'none' }
+  }
+}
