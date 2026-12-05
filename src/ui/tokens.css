@@ -1,0 +1,95 @@
+/*
+ * ComicFlow 設計 token（docs/design/design-system.md 的 dark 配色）。
+ * Popup 以 :root 套用；注入頁面的 Shadow DOM 以 :host 套用。
+ * 字型不從網路載入：JetBrains Mono 只打包 500 latin 子集；中文使用系統字型。
+ */
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+:root,
+:host {
+  color-scheme: dark;
+
+  /* ── 色彩（dark） ── */
+  --cf-primary: #ffb3b6;
+  --cf-on-primary: #68001a;
+  --cf-primary-container: #e11d48;
+  --cf-on-primary-container: #fffaf9;
+  --cf-secondary: #ffb95f;
+  --cf-on-secondary: #472a00;
+  --cf-secondary-container: #ee9800;
+  --cf-on-secondary-container: #5b3800;
+  --cf-tertiary: #74d8bd;
+  --cf-on-tertiary: #00382d;
+  --cf-background: #121215;
+  --cf-on-background: #e4e1e6;
+  --cf-surface: #121215;
+  --cf-surface-container-lowest: #0e0e11;
+  --cf-surface-container-low: #1b1b1e;
+  --cf-surface-container: #1f1f24;
+  --cf-surface-container-high: #2a2a32;
+  --cf-surface-container-highest: #35343c;
+  --cf-on-surface: #e4e1e6;
+  --cf-on-surface-variant: #c8c5ca;
+  --cf-outline: #929094;
+  --cf-outline-variant: #35343c;
+  --cf-accent: #f59e0b;
+  --cf-success: #10b981;
+
+  /* ── 字型 ── */
+  --cf-font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --cf-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ── 字級：font 簡寫（字重 字級/行高 字族）＋字距 ── */
+  --cf-type-headline-lg: 700 24px/32px var(--cf-font-sans);
+  --cf-tracking-headline-lg: -0.2px;
+  --cf-type-title-md: 600 16px/24px var(--cf-font-sans);
+  --cf-tracking-title-md: 0;
+  --cf-type-title-sm: 600 14px/20px var(--cf-font-sans);
+  --cf-tracking-title-sm: 0;
+  --cf-type-body-md: 400 14px/22px var(--cf-font-sans);
+  --cf-tracking-body-md: 0;
+  --cf-type-body-sm: 400 12px/18px var(--cf-font-sans);
+  --cf-tracking-body-sm: 0;
+  --cf-type-label-lg: 500 13px/18px var(--cf-font-sans);
+  --cf-tracking-label-lg: 0.1px;
+  --cf-type-label-sm: 500 11px/16px var(--cf-font-sans);
+  --cf-tracking-label-sm: 0.2px;
+  --cf-type-mono-md: 500 13px/18px var(--cf-font-mono);
+  --cf-tracking-mono-md: 0;
+  --cf-type-mono-sm: 500 11px/16px var(--cf-font-mono);
+  --cf-tracking-mono-sm: 0.2px;
+
+  /* ── 間距 ── */
+  --cf-gutter-xs: 4px;
+  --cf-gutter-sm: 8px;
+  --cf-gutter-md: 12px;
+  --cf-gutter-lg: 16px;
+  --cf-gutter-xl: 24px;
+  --cf-section: 32px;
+  --cf-page-margin: 24px;
+
+  /* ── 圓角 ── */
+  --cf-radius-sm: 4px;
+  --cf-radius: 8px;
+  --cf-radius-md: 12px;
+  --cf-radius-lg: 16px;
+  --cf-radius-full: 9999px;
+
+  /* ── 動態：只對顏色、透明度、位移做過渡，不對尺寸做動畫 ── */
+  --cf-dur-state: 120ms;
+  --cf-ease-state: ease-out;
+  --cf-dur-hud-fade: 240ms;
+  --cf-ease-hud-fade: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── 焦點 ── */
+  --cf-focus-ring: 2px solid var(--cf-primary);
+  --cf-focus-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :host {
+    --cf-dur-state: 0ms;
+    --cf-dur-hud-fade: 0ms;
+  }
+}

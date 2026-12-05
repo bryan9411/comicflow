@@ -1,0 +1,176 @@
+/*
+ * Popup 共用元件樣式。值一律取自 tokens.css；過渡只作用於顏色與位移（120ms ease-out）。
+ */
+
+/* ── 字級 ── */
+.cf-text-title-md {
+  font: var(--cf-type-title-md);
+  letter-spacing: var(--cf-tracking-title-md);
+}
+.cf-text-title-sm {
+  font: var(--cf-type-title-sm);
+  letter-spacing: var(--cf-tracking-title-sm);
+}
+.cf-text-body-md {
+  font: var(--cf-type-body-md);
+  letter-spacing: var(--cf-tracking-body-md);
+}
+.cf-text-body-sm {
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.cf-text-label-lg {
+  font: var(--cf-type-label-lg);
+  letter-spacing: var(--cf-tracking-label-lg);
+}
+.cf-text-label-sm {
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.cf-text-mono-md,
+.cf-text-mono-sm {
+  font-variant-numeric: tabular-nums;
+}
+.cf-text-mono-md {
+  font: var(--cf-type-mono-md);
+  letter-spacing: var(--cf-tracking-mono-md);
+}
+.cf-text-mono-sm {
+  font: var(--cf-type-mono-sm);
+  letter-spacing: var(--cf-tracking-mono-sm);
+}
+
+/* ── Toggle ── */
+.cf-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-gutter-md);
+  cursor: pointer;
+}
+.cf-toggle--card {
+  padding: var(--cf-gutter-sm) var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container);
+}
+.cf-toggle[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+.cf-toggle__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cf-toggle__label {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.cf-toggle__desc {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+
+.cf-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius-full);
+  background: var(--cf-surface-container-highest);
+  cursor: inherit;
+  transition:
+    background-color var(--cf-dur-state) var(--cf-ease-state),
+    border-color var(--cf-dur-state) var(--cf-ease-state);
+}
+.cf-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--cf-radius-full);
+  background: var(--cf-on-surface-variant);
+  pointer-events: none;
+  transition:
+    transform var(--cf-dur-state) var(--cf-ease-state),
+    background-color var(--cf-dur-state) var(--cf-ease-state);
+}
+.cf-switch[aria-checked='true'] {
+  border-color: var(--cf-primary-container);
+  background: var(--cf-primary-container);
+}
+.cf-switch[aria-checked='true'] .cf-switch__thumb {
+  transform: translateX(16px);
+  background: var(--cf-on-primary-container);
+}
+.cf-switch:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: var(--cf-focus-offset);
+}
+
+/* ── Segmented ── */
+.cf-segmented {
+  gap: var(--cf-gutter-xs);
+  padding: var(--cf-gutter-xs);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container-lowest);
+}
+.cf-segmented--fill {
+  display: grid;
+  grid-template-columns: repeat(var(--cf-segments, 2), minmax(0, 1fr));
+}
+.cf-segmented--fit {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+}
+.cf-segmented[aria-disabled='true'] {
+  opacity: 0.38;
+}
+
+.cf-segmented__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cf-gutter-xs);
+  min-width: 0;
+  padding: 6px var(--cf-gutter-sm);
+  border: 0;
+  /* 外框 8px 減去 4px 內距，內外圓角同心 */
+  border-radius: var(--cf-radius-sm);
+  background: transparent;
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--cf-dur-state) var(--cf-ease-state),
+    color var(--cf-dur-state) var(--cf-ease-state);
+}
+.cf-segmented__item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cf-segmented__item:hover:not(:disabled) {
+  color: var(--cf-on-surface);
+}
+/* 選中：surface-container-high 底＋緋紅字（dark primary，緋紅 #E11D48 在此底色對比不足 4.5:1） */
+.cf-segmented__item[aria-checked='true'] {
+  background: var(--cf-surface-container-high);
+  color: var(--cf-primary);
+}
+.cf-segmented__item:disabled {
+  cursor: not-allowed;
+}
+.cf-segmented__item:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: calc(var(--cf-focus-offset) * -1);
+}
