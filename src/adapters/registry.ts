@@ -1,9 +1,10 @@
 import type { DetectResult } from '@/src/core/types'
 import { genericAdapter } from './generic'
+import { manhuarenAdapter } from './manhuaren'
 import type { SiteAdapter } from './types'
 
 /** 已註冊的專屬適配器。 */
-export const SITE_ADAPTERS: readonly SiteAdapter[] = []
+export const SITE_ADAPTERS: readonly SiteAdapter[] = [manhuarenAdapter]
 
 export interface Detection {
   result: DetectResult
