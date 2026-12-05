@@ -1,6 +1,4 @@
 import { SITES_KEY, syncContentScripts } from '@/src/core/site-registry'
-import { registerMainWorldProbeHandler } from '@/src/spike/main-world-probe'
-import { registerReinjectWatchHandler } from '@/src/spike/prefetch-probe'
 
 function sync(): void {
   syncContentScripts().catch(() => {
@@ -17,8 +15,4 @@ export default defineBackground(() => {
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && SITES_KEY in changes) sync()
   })
-  // 技術驗證（1-2-02）：替內容腳本讀取頁面主世界的變數。1-3-02 刪除。
-  registerMainWorldProbeHandler()
-  // 技術驗證（1-2-03）：跳轉後試著注入，檢查 activeTab 授權是否被收回。1-3-02 刪除。
-  registerReinjectWatchHandler()
 })
