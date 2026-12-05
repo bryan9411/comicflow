@@ -27,7 +27,11 @@ beforeEach(() => {
     <div contenteditable="false"><p id="readonly">不可編輯</p></div>`
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   keyboard = createKeyboard()
-  controller = createController({ kind: 'images', chapter: CHAPTER })
+  // 這裡只測快捷鍵：設定永遠不回來，不建立閱讀版面
+  controller = createController(
+    { kind: 'images', chapter: CHAPTER },
+    { loadSettings: () => new Promise(() => {}) },
+  )
   bindImmersiveKeys(keyboard, controller)
 })
 

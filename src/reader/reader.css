@@ -16,7 +16,6 @@
   --cf-placeholder: #1b1b1e;
   --cf-scrollbar: #35343c;
   --cf-focus: #929094;
-  --cf-page-max: 760px;
 }
 
 .cf-viewport {
@@ -34,18 +33,23 @@
   outline: none;
 }
 
-.cf-pages {
+.cf-strip {
+  --cf-strip-width: 760px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0;
-  padding: 0;
+  width: min(var(--cf-strip-width), 100%);
+  margin: 0 auto;
 }
 
 .cf-page {
   display: block;
   width: 100%;
-  max-width: var(--cf-page-max);
+}
+
+.cf-page > img {
+  display: block;
+  width: 100%;
   height: auto;
   /* 尺寸未知時先以常見的漫畫比例佔位，載入後改用圖片本身的比例，避免捲動時版面跳動 */
   aspect-ratio: auto 2 / 3;

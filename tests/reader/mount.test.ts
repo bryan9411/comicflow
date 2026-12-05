@@ -48,26 +48,14 @@ describe('mountReader', () => {
     expect(handle.host.shadowRoot).not.toBeNull()
   })
 
-  it('Shadow 內有樣式、捲動容器，並依序渲染每一頁', () => {
+  it('Shadow 內有樣式與捲動容器，handle 交出捲動容器給版面渲染', () => {
     handle = mountReader(CHAPTER)
     const shadow = handle.host.shadowRoot!
     expect(shadow.querySelector('style')?.textContent).toContain('#121215')
     const viewport = shadow.querySelector('.cf-viewport')
-    expect(viewport?.querySelector('.cf-pages')).not.toBeNull()
-
-    const imgs = [...shadow.querySelectorAll<HTMLImageElement>('.cf-pages > img.cf-page')]
-    expect(imgs.map((img) => img.src)).toEqual(CHAPTER.pages.map((p) => p.src))
-    expect(imgs.every((img) => img.loading === 'lazy' && img.decoding === 'async')).toBe(true)
-    expect(imgs.map((img) => img.alt)).toEqual(['第 1 頁', '第 2 頁', '第 3 頁'])
-  })
-
-  it('已知尺寸的頁面預留比例，未知尺寸的交給 CSS 預設', () => {
-    handle = mountReader(CHAPTER)
-    const imgs = [...handle.host.shadowRoot!.querySelectorAll<HTMLImageElement>('img')]
-    expect(imgs[0]!.getAttribute('width')).toBe('800')
-    expect(imgs[0]!.getAttribute('height')).toBe('1200')
-    expect(imgs[1]!.hasAttribute('width')).toBe(false)
-    expect(imgs[1]!.style.aspectRatio).toBe('')
+    expect(viewport).toBe(handle.viewport)
+    expect(viewport?.getAttribute('aria-label')).toBe('測試漫畫 第 5 話')
+    expect(viewport?.children).toHaveLength(0)
   })
 
   it('鎖住原站：<html> 加屬性、插入一支 data-comicflow 樣式，原站 DOM 不動', () => {

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData, DetectResult } from '@/src/core/types'
-import { createController } from '@/src/reader/controller'
+import { createController, type ControllerOptions } from '@/src/reader/controller'
 import type { DegradeOptions } from '@/src/reader/degrade'
+import type { Layout } from '@/src/reader/layouts/types'
 import type { ReaderHandle } from '@/src/reader/mount'
 
 const CHAPTER: ChapterData = {
@@ -10,18 +12,44 @@ const CHAPTER: ChapterData = {
   source: 'generic',
 }
 
+const viewport = document.createElement('div')
+
 function fakeMount() {
   const destroy = vi.fn()
-  const mount = vi.fn<(chapter: ChapterData) => ReaderHandle>(
-    () => ({ host: {} as HTMLElement, destroy }) as ReaderHandle,
-  )
+  const mount = vi.fn<(chapter: ChapterData) => ReaderHandle>(() => ({
+    host: {} as HTMLElement,
+    viewport,
+    destroy,
+  }))
   return { mount, destroy }
 }
+
+function fakeLayout(): Layout {
+  return {
+    render: vi.fn(),
+    update: vi.fn(),
+    goTo: vi.fn(),
+    next: vi.fn(),
+    prev: vi.fn(),
+    currentPage: vi.fn(() => []),
+    destroy: vi.fn(),
+  }
+}
+
+/** 測試用的設定讀取與版面建立；預設立即讀到預設設定。 */
+function layoutOptions(settings: Promise<Settings> = Promise.resolve(DEFAULT_SETTINGS)) {
+  const layout = fakeLayout()
+  const createLayout = vi.fn<NonNullable<ControllerOptions['createLayout']>>(() => layout)
+  return { layout, createLayout, loadSettings: () => settings }
+}
+
+/** 等待讀取設定的 promise 鏈完成。 */
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('createController', () => {
   it('enter 掛載、exit 卸下，active 跟著變', () => {
     const { mount, destroy } = fakeMount()
-    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount })
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...layoutOptions() })
     expect(c.active).toBe(false)
 
     expect(c.enter()).toEqual({ ok: true })
@@ -35,7 +63,7 @@ describe('createController', () => {
 
   it('重複 enter 不重複掛載；未進入時 exit 不出錯', () => {
     const { mount, destroy } = fakeMount()
-    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount })
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...layoutOptions() })
     expect(c.exit()).toEqual({ ok: true })
     c.enter()
     c.enter()
@@ -46,7 +74,7 @@ describe('createController', () => {
   it('退出後再次進入沿用同一份偵測結果', () => {
     const { mount } = fakeMount()
     const result: DetectResult = { kind: 'images', chapter: CHAPTER }
-    const c = createController(result, { mount })
+    const c = createController(result, { mount, ...layoutOptions() })
     c.enter()
     c.exit()
     c.enter()
@@ -57,7 +85,7 @@ describe('createController', () => {
 
   it('toggle 在進入與退出間切換', () => {
     const { mount, destroy } = fakeMount()
-    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount })
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...layoutOptions() })
     c.toggle()
     expect(c.active).toBe(true)
     c.toggle()
@@ -68,11 +96,56 @@ describe('createController', () => {
   it('沒有偵測到內容時不掛載', () => {
     const { mount } = fakeMount()
     const degrade = vi.fn()
-    const c = createController({ kind: 'none' }, { mount, degrade })
+    const c = createController({ kind: 'none' }, { mount, degrade, ...layoutOptions() })
     expect(c.enter()).toEqual({ ok: false, reason: 'not-detected' })
     expect(c.active).toBe(false)
     expect(mount).not.toHaveBeenCalled()
     expect(degrade).not.toHaveBeenCalled()
+  })
+})
+
+describe('閱讀版面', () => {
+  it('讀到設定後依模式建立版面並渲染整話頁面；退出時銷毀版面', async () => {
+    const { mount } = fakeMount()
+    const settings: Settings = { ...DEFAULT_SETTINGS, stripWidth: 900 }
+    const opts = layoutOptions(Promise.resolve(settings))
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...opts })
+
+    c.enter()
+    expect(c.layout).toBeNull()
+    await flush()
+    expect(opts.createLayout).toHaveBeenCalledWith('strip', viewport)
+    expect(c.layout).toBe(opts.layout)
+    expect(opts.layout.render).toHaveBeenCalledWith(CHAPTER.pages, settings)
+
+    c.exit()
+    expect(opts.layout.destroy).toHaveBeenCalledTimes(1)
+    expect(c.layout).toBeNull()
+  })
+
+  it('設定讀到前就退出時不建立版面', async () => {
+    const { mount } = fakeMount()
+    let resolveSettings!: (s: Settings) => void
+    const opts = layoutOptions(new Promise((resolve) => (resolveSettings = resolve)))
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...opts })
+
+    c.enter()
+    c.exit()
+    resolveSettings(DEFAULT_SETTINGS)
+    await flush()
+    expect(opts.createLayout).not.toHaveBeenCalled()
+  })
+
+  it('讀取設定失敗時改用預設設定', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { mount } = fakeMount()
+    const opts = layoutOptions(Promise.reject(new Error('storage')))
+    const c = createController({ kind: 'images', chapter: CHAPTER }, { mount, ...opts })
+
+    c.enter()
+    await flush()
+    expect(opts.layout.render).toHaveBeenCalledWith(CHAPTER.pages, DEFAULT_SETTINGS)
+    vi.restoreAllMocks()
   })
 })
 
@@ -86,7 +159,7 @@ describe('Canvas 站', () => {
     }))
     const c = createController(
       { kind: 'canvas', title: 't' },
-      { mount, degrade, purifySelectors: ['.site-bar'] },
+      { mount, degrade, purifySelectors: ['.site-bar'], ...layoutOptions() },
     )
 
     expect(c.enter()).toEqual({ ok: true })
