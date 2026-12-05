@@ -55,7 +55,7 @@
 ## slice-3 閱讀器
 
 - [ ] **slice-3-1 沉浸外框與優雅降級** → `docs/slices/slice-3-1.md`
-  - [ ] 3-1-01 feat: Shadow DOM 閱讀器掛載與原站隱藏
+  - [x] 3-1-01 feat: Shadow DOM 閱讀器掛載與原站隱藏
   - [ ] 3-1-02 feat: v／Esc 進出沉浸模式
   - [ ] 3-1-03 feat: Canvas 站優雅降級
 - [ ] **slice-3-2 條漫模式** → `docs/slices/slice-3-2.md`

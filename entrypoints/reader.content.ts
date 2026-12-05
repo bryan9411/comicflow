@@ -2,6 +2,7 @@ import { onMessage, type StatusResponse } from '@/src/core/messages'
 import { customRuleAdapter } from '@/src/adapters/custom-rule'
 import { resolveDetector, runDetection, type Detection } from '@/src/adapters/registry'
 import { getRule } from '@/src/core/site-registry'
+import { mountReader, type ReaderHandle } from '@/src/reader/mount'
 
 declare global {
   interface Window {
@@ -33,14 +34,18 @@ export default defineContentScript({
       .then((rule) =>
         runDetection(resolveDetector(url, rule && customRuleAdapter(rule)), document, url),
       )
+    let reader: ReaderHandle | null = null
     detection.then(
-      ({ result, adapter }) => console.info('[ComicFlow] detect', adapter.id, result),
+      ({ result, adapter }) => {
+        console.info('[ComicFlow] detect', adapter.id, result)
+        // 進出沉浸模式（v／Esc、ENTER_READER）在 3-1-02 接上；目前偵測到圖片就直接掛載。
+        if (result.kind === 'images') reader = mountReader(result.chapter)
+      },
       (error: unknown) => console.error('[ComicFlow] detect failed', error),
     )
 
-    // 閱讀器在之後的子切片接上；ENTER_READER 等訊息目前回 not-implemented。
     onMessage({
-      GET_STATUS: async () => statusOf(await detection),
+      GET_STATUS: async () => ({ ...statusOf(await detection), active: reader !== null }),
     })
   },
 })
