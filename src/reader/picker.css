@@ -1,0 +1,154 @@
+/*
+ * 指給我看（Shadow DOM 內）。整層不攔截滑鼠，只有頂部提示條可以點。
+ * 被指的圖：2px 緋紅外框＋半透明填色；預估同組的其他圖：較淡的外框，讓使用者看出規則會抓到哪些。
+ */
+
+:host {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  color-scheme: dark;
+
+  --cf-rose: #e11d48;
+  --cf-on-surface: #e4e1e6;
+  --cf-on-surface-variant: #c8c5ca;
+  --cf-surface-container: rgb(31 31 36 / 0.94);
+  --cf-surface-container-high: #2a2a32;
+  --cf-outline: #929094;
+  --cf-outline-variant: #35343c;
+  --cf-accent: #f59e0b;
+  --cf-font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --cf-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.cf-picker-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cf-picker-box {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid rgb(225 29 72 / 0.5);
+  border-radius: 2px;
+  background: rgb(225 29 72 / 0.06);
+}
+
+.cf-picker-box--target {
+  border-color: var(--cf-rose);
+  background: rgb(225 29 72 / 0.18);
+}
+
+/* 被指的圖左上角：規則會抓到幾張 */
+.cf-picker-tag {
+  position: fixed;
+  padding: 2px 8px 3px;
+  border-radius: 0 0 4px 0;
+  background: var(--cf-rose);
+  color: #fffaf9;
+  font: 500 12px/18px var(--cf-font-sans);
+  white-space: nowrap;
+}
+
+.cf-picker-num {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 頂部提示條 */
+.cf-picker-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--cf-outline-variant);
+  border-left: 3px solid var(--cf-rose);
+  border-radius: 12px;
+  background: var(--cf-surface-container);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--cf-on-surface);
+  font: 500 13px/18px var(--cf-font-sans);
+  letter-spacing: 0.1px;
+  pointer-events: auto;
+  animation: cf-picker-in 160ms ease-out;
+}
+
+.cf-picker-bar > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: var(--cf-rose);
+}
+
+.cf-picker-bar[data-warn] {
+  border-left-color: var(--cf-accent);
+}
+
+.cf-picker-bar[data-warn] > svg {
+  fill: var(--cf-accent);
+}
+
+.cf-picker-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cf-picker-cancel {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cf-on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.cf-picker-cancel:hover {
+  background: var(--cf-surface-container-high);
+  color: var(--cf-on-surface);
+}
+
+.cf-picker-cancel:focus-visible {
+  outline: 2px solid var(--cf-outline);
+  outline-offset: 2px;
+}
+
+.cf-picker-cancel kbd {
+  padding: 0 5px;
+  border: 1px solid var(--cf-outline-variant);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--cf-on-surface-variant);
+  font: 500 11px/16px var(--cf-font-mono);
+}
+
+@keyframes cf-picker-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-picker-bar {
+    animation: none;
+  }
+}

@@ -275,6 +275,65 @@ p {
   outline-offset: var(--cf-focus-offset);
 }
 
+/* ── 網站工具：自動偵測不準時的保底按鈕 ── */
+.site-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-sm);
+}
+.site-tools__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--cf-gutter-sm);
+}
+.site-tools__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cf-gutter-xs);
+  min-width: 0;
+  padding: var(--cf-gutter-sm) var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container-low);
+  color: var(--cf-on-surface);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--cf-dur-state) var(--cf-ease-state),
+    border-color var(--cf-dur-state) var(--cf-ease-state);
+}
+.site-tools__btn:hover:not(:disabled) {
+  background: var(--cf-surface-container-high);
+}
+.site-tools__btn:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: var(--cf-focus-offset);
+}
+.site-tools__btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.site-tools__icon {
+  flex-shrink: 0;
+}
+.site-tools__icon--picker {
+  color: var(--cf-accent);
+}
+.site-tools__error {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-gutter-xs);
+  color: var(--cf-accent);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.site-tools__error svg {
+  flex-shrink: 0;
+}
+
 /* ── 受限頁面／失敗說明 ── */
 .popup-notice {
   display: flex;

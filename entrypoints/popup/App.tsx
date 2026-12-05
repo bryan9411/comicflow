@@ -5,6 +5,7 @@ import { Toggle } from '@/src/ui/components/Toggle'
 import { Close, MenuBook, Warning } from '@/src/ui/icons'
 import { LayoutSettings } from './LayoutSettings'
 import { SiteCard, hostOf } from './SiteCard'
+import { SiteTools } from './SiteTools'
 
 function Subtitle({ origin, status }: { origin: string | null; status: StatusResponse | null }) {
   if (!origin) return null
@@ -71,7 +72,7 @@ function immersiveDescription(loading: boolean, status: StatusResponse | null): 
 }
 
 export function App() {
-  const { origin, status, loading, error, setActive, site, setRemembered, answerClearRule } =
+  const { tabId, origin, status, loading, error, setActive, site, setRemembered, answerClearRule } =
     useTabStatus()
   const { settings, update } = useSettings()
 
@@ -100,6 +101,7 @@ export function App() {
               onAnswerClearRule={answerClearRule}
             />
           )}
+          {tabId !== null && !loading && <SiteTools tabId={tabId} disabled={!status} />}
         </>
       )}
 

@@ -11,6 +11,7 @@
  * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend`，並提示「已是本話最後一頁」。
  * Alt＋滾輪局部放大見 zoom.ts；翻頁、重建版面、套用設定時還原為 1 倍。
  * 底部 HUD 見 hud.ts：版面建立時掛上，按翻頁鍵時淡入。
+ * 「指給我看」產生新規則後以 `replace()` 換上新的偵測結果，再以 `notify()` 顯示頂部提示。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
@@ -32,7 +33,7 @@ import { mountReader, setReaderBackground } from './mount'
 import { CHAPTER_END_EVENT, isLastPage, scrollDelta, type NavAction } from './navigation'
 import { createZoom } from './zoom'
 
-/** 「已是本話最後一頁」提示停留與淡出的時間（ms），與其他頂部提示一致。 */
+/** 頂部提示（「已是本話最後一頁」等）停留與淡出的時間（ms），與其他頂部提示一致。 */
 export const CHAPTER_END_HINT_DURATION = 2000
 const CHAPTER_END_HINT_FADE = 240
 
@@ -55,6 +56,13 @@ export interface ReaderController {
   enter(): ActionResponse
   exit(): ActionResponse
   toggle(): ActionResponse
+  /**
+   * 換上新的偵測結果（例如「指給我看」產生規則後重新偵測）；沉浸中會先退出，
+   * 由呼叫端決定是否再進入。`purifySelectors` 未提供時沿用原本的。
+   */
+  replace(result: DetectResult, purifySelectors?: readonly string[]): void
+  /** 在閱讀器頂部顯示一則短暫提示；不在閱讀版面中（未進入、降級模式）時回傳 false。 */
+  notify(text: string): boolean
 }
 
 export interface ControllerOptions {
@@ -102,9 +110,9 @@ async function settingsOrDefault(load: () => Promise<Settings>): Promise<Setting
 }
 
 export function createController(
-  result: DetectResult,
+  initialResult: DetectResult,
   {
-    purifySelectors = [],
+    purifySelectors: initialPurifySelectors = [],
     doc = document,
     mount = mountReader,
     degrade = enterDegraded,
@@ -120,14 +128,19 @@ export function createController(
     layout: Layout | null
     settings: Settings | null
     navigate(action: NavAction, repeat: boolean): boolean
+    notify(text: string): boolean
     /** 卸下並還原原站。 */
     end(): void
   }
   /** 目前的沉浸狀態。 */
   let session: Session | null = null
+  let result = initialResult
+  let purifySelectors = initialPurifySelectors
 
   const controller: ReaderController = {
-    result,
+    get result() {
+      return result
+    },
     get active() {
       return session !== null
     },
@@ -157,6 +170,8 @@ export function createController(
           let hud: Hud | null = null
           let hint: HTMLElement | null = null
           let hintTimers: ReturnType<typeof setTimeout>[] = []
+          /** 版面建立前收到的 `notify()`，建立後才顯示（才能取代版面自己的提示）。 */
+          let pendingNotice: string | null = null
 
           function hideHint(): void {
             for (const timer of hintTimers) clearTimeout(timer)
@@ -165,20 +180,29 @@ export function createController(
             hint = null
           }
 
-          /** 頂部提示「已是本話最後一頁」：停留 2 秒後淡出並移除；連按時重新計時。 */
-          function chapterEnd(): void {
-            reader.viewport.dispatchEvent(new CustomEvent(CHAPTER_END_EVENT))
+          /**
+           * 頂部提示：停留 2 秒後淡出並移除；再次顯示時取代前一則並重新計時。
+           * 頂部同一位置只留最新的一則：一併移除版面自己的提示（例如條漫的統一寬度提示）。
+           */
+          function showHint(text: string): void {
             hideHint()
+            for (const other of reader.viewport.querySelectorAll(':scope > .cf-hint'))
+              other.remove()
             const el = doc.createElement('div')
             el.className = 'cf-hint'
             el.setAttribute('role', 'status')
-            el.textContent = '已是本話最後一頁'
+            el.textContent = text
             hint = el
             reader.viewport.append(el)
             hintTimers = [
               setTimeout(() => el.classList.add('cf-hint--out'), CHAPTER_END_HINT_DURATION),
               setTimeout(hideHint, CHAPTER_END_HINT_DURATION + CHAPTER_END_HINT_FADE),
             ]
+          }
+
+          function chapterEnd(): void {
+            reader.viewport.dispatchEvent(new CustomEvent(CHAPTER_END_EVENT))
+            showHint('已是本話最後一頁')
           }
 
           function navigate(action: NavAction, repeat: boolean): boolean {
@@ -231,6 +255,10 @@ export function createController(
             current.layout = createLayout(settings.mode, reader.viewport)
             current.layout.render(pages, settings)
             if (page > 0) current.layout.goTo(page)
+            if (pendingNotice !== null) {
+              showHint(pendingNotice)
+              pendingNotice = null
+            }
           }
 
           function apply(settings: Settings): void {
@@ -262,6 +290,11 @@ export function createController(
               return current.layout ? applied : null
             },
             navigate,
+            notify(text) {
+              if (current.layout) showHint(text)
+              else pendingNotice = text
+              return true
+            },
             end() {
               hideHint()
               unsubscribe()
@@ -300,6 +333,7 @@ export function createController(
             layout: null,
             settings: null,
             navigate: () => false,
+            notify: () => false,
             end() {
               unsubscribe()
               handle.exit()
@@ -323,12 +357,23 @@ export function createController(
     toggle() {
       return session ? controller.exit() : controller.enter()
     },
+    replace(next, nextPurifySelectors) {
+      controller.exit()
+      result = next
+      if (nextPurifySelectors) purifySelectors = nextPurifySelectors
+    },
+    notify(text) {
+      return session?.notify(text) ?? false
+    },
   }
   return controller
 }
 
 /** v／V 進入、Esc 退出；Esc 只在沉浸模式中攔截，否則交還給網頁。 */
-export function bindImmersiveKeys(keyboard: Keyboard, controller: ReaderController): () => void {
+export function bindImmersiveKeys(
+  keyboard: Keyboard,
+  controller: Pick<ReaderController, 'active' | 'enter' | 'exit'>,
+): () => void {
   const unbindEnter = keyboard.bind(['v', 'V'], () => {
     if (controller.active) return false
     return controller.enter().ok

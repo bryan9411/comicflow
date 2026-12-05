@@ -4,8 +4,9 @@ import { resolveDetector, runDetection, type Detection } from '@/src/adapters/re
 import { getRule } from '@/src/core/site-registry'
 import { DEFAULT_SETTINGS } from '@/src/core/settings-schema'
 import { loadSettings } from '@/src/core/settings-store'
-import { bindImmersiveKeys, createController } from '@/src/reader/controller'
+import { bindImmersiveKeys, createController, type ReaderController } from '@/src/reader/controller'
 import { bindNavigationKeys, createKeyboard } from '@/src/reader/keyboard'
+import { startPicker, type Picker, type PickResult } from '@/src/reader/picker'
 
 declare global {
   interface Window {
@@ -32,7 +33,8 @@ export default defineContentScript({
     console.info(`[ComicFlow] reader injected via ${source}`)
 
     const url = new URL(location.href)
-    const detection = getRule(url.origin)
+    /** 目前的偵測；「指給我看」存下新規則後換成重新偵測的結果。 */
+    let detection = getRule(url.origin)
       .catch((error: unknown) => {
         console.warn('[ComicFlow] 讀取自訂規則失敗', error)
         return undefined
@@ -45,24 +47,73 @@ export default defineContentScript({
       return createController(result, { purifySelectors: adapter.purifySelectors ?? [] })
     })
 
+    let picker: Picker | null = null
+
+    function stopPicker(): void {
+      picker?.destroy()
+      picker = null
+    }
+
+    /** 進入沉浸模式前先結束「指給我看」（Popup 開關、v 鍵、再次點擊擴充圖示）。 */
+    function enter(reader: ReaderController) {
+      stopPicker()
+      return reader.enter()
+    }
+
+    /** 存下規則後以新規則重新偵測並進入閱讀器。 */
+    async function applyPickedRule(reader: ReaderController, { rule }: PickResult): Promise<void> {
+      detection = runDetection(resolveDetector(url, customRuleAdapter(rule)), document, url)
+      const { result, adapter } = await detection
+      console.info('[ComicFlow] detect', adapter.id, result)
+      reader.replace(result, adapter.purifySelectors ?? [])
+      if (!enter(reader).ok || result.kind !== 'images') return
+      reader.notify(`已記住規則：找到 ${result.chapter.pages.length} 張圖片`)
+    }
+
+    function pick(reader: ReaderController) {
+      reader.exit()
+      stopPicker()
+      picker = startPicker(document, {
+        origin: url.origin,
+        baseUrl: url.href,
+        onPick: (picked) => {
+          picker = null
+          applyPickedRule(reader, picked).catch((error: unknown) =>
+            console.error('[ComicFlow] 套用自訂規則失敗', error),
+          )
+        },
+        onCancel: () => {
+          picker = null
+        },
+      })
+      return { ok: true }
+    }
+
     controller.then(
       async (reader) => {
         const keyboard = createKeyboard()
-        bindImmersiveKeys(keyboard, reader)
+        bindImmersiveKeys(keyboard, {
+          get active() {
+            return reader.active
+          },
+          enter: () => enter(reader),
+          exit: () => reader.exit(),
+        })
         bindNavigationKeys(keyboard, reader)
-        window.__comicflowEnter = () => void reader.enter()
+        window.__comicflowEnter = () => void enter(reader)
         // 從 Popup 注入時一律進入；記住網站的自動載入依「自動進入」設定
         const autoEnter =
           source === 'popup' || (await loadSettings().catch(() => DEFAULT_SETTINGS)).autoEnter
-        if (autoEnter) reader.enter()
+        if (autoEnter && !picker) reader.enter()
       },
       (error: unknown) => console.error('[ComicFlow] detect failed', error),
     )
 
     onMessage({
       GET_STATUS: async () => ({ ...statusOf(await detection), active: (await controller).active }),
-      ENTER_READER: async () => (await controller).enter(),
+      ENTER_READER: async () => enter(await controller),
       EXIT_READER: async () => (await controller).exit(),
+      START_PICKER: async () => pick(await controller),
     })
   },
 })
