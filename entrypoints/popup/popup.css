@@ -300,6 +300,9 @@ p {
   color: var(--cf-on-surface);
   font: var(--cf-type-label-sm);
   letter-spacing: var(--cf-tracking-label-sm);
+  /* 兩欄放不下整行時只在標點處斷行：「指給我看／（視覺指定）」 */
+  text-align: center;
+  word-break: keep-all;
   cursor: pointer;
   transition:
     background-color var(--cf-dur-state) var(--cf-ease-state),
@@ -321,6 +324,9 @@ p {
 }
 .site-tools__icon--picker {
   color: var(--cf-accent);
+}
+.site-tools__icon--force {
+  color: var(--cf-primary);
 }
 .site-tools__error {
   display: flex;

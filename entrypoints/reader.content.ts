@@ -1,9 +1,10 @@
-import { onMessage, type StatusResponse } from '@/src/core/messages'
+import { onMessage, type ActionResponse, type StatusResponse } from '@/src/core/messages'
 import { customRuleAdapter } from '@/src/adapters/custom-rule'
 import { resolveDetector, runDetection, type Detection } from '@/src/adapters/registry'
 import { getRule } from '@/src/core/site-registry'
 import { DEFAULT_SETTINGS } from '@/src/core/settings-schema'
 import { loadSettings } from '@/src/core/settings-store'
+import { forceCapture } from '@/src/engine/force-capture'
 import { bindImmersiveKeys, createController, type ReaderController } from '@/src/reader/controller'
 import { bindNavigationKeys, createKeyboard } from '@/src/reader/keyboard'
 import { startPicker, type Picker, type PickResult } from '@/src/reader/picker'
@@ -70,6 +71,23 @@ export default defineContentScript({
       reader.notify(`已記住規則：找到 ${result.chapter.pages.length} 張圖片`)
     }
 
+    /**
+     * 強制擷取本頁大圖並進入閱讀器；結果只用在這次瀏覽，不存成規則。
+     * 沿用原本的適配器（純淨化選擇器、Popup 顯示的網站名稱）。
+     */
+    async function capture(reader: ReaderController): Promise<ActionResponse> {
+      const captured = forceCapture(document, url.href)
+      if (!captured.ok) return { ok: false, reason: captured.reason }
+      const { adapter } = await detection
+      const result = { kind: 'images', chapter: captured.chapter } as const
+      detection = Promise.resolve({ result, adapter })
+      console.info('[ComicFlow] force capture', result)
+      reader.replace(result)
+      const entered = enter(reader)
+      if (entered.ok) reader.notify(`強制擷取：找到 ${captured.chapter.pages.length} 張圖片`)
+      return entered
+    }
+
     function pick(reader: ReaderController) {
       reader.exit()
       stopPicker()
@@ -114,6 +132,7 @@ export default defineContentScript({
       ENTER_READER: async () => enter(await controller),
       EXIT_READER: async () => (await controller).exit(),
       START_PICKER: async () => pick(await controller),
+      FORCE_CAPTURE: async () => capture(await controller),
     })
   },
 })
