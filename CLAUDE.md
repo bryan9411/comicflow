@@ -38,11 +38,11 @@ Chrome 線上漫畫純淨閱讀擴充套件（Manifest V3）：點擊授權後�
 ## Commit 規範
 
 - 前綴用英文 Conventional Commits（`feat`、`fix`、`chore`、`test`、`docs`、`refactor`、`spike`），主旨與內文用台灣繁體中文。
-- 主旨開頭帶上 Commit 編號。
+- 主旨直接寫做了什麼，不帶 Commit 編號（編號只用在 STATUS.md 與切片文件）。
 - **不加任何 AI 署名**（不加 `Co-Authored-By`、「Generated with」等字樣）。
 
 ```
-feat: 2-2-02 大圖候選收集與聚類
+feat: 大圖候選收集與聚類
 
 - 過濾寬度小於 300px 與連往外站的圖片
 - 依 DOM 鄰近度與寬度相近度分群，取總面積最大的群組
