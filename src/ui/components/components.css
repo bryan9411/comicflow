@@ -27,10 +27,6 @@
   font: var(--cf-type-label-sm);
   letter-spacing: var(--cf-tracking-label-sm);
 }
-.cf-text-mono-md,
-.cf-text-mono-sm {
-  font-variant-numeric: tabular-nums;
-}
 .cf-text-mono-md {
   font: var(--cf-type-mono-md);
   letter-spacing: var(--cf-tracking-mono-md);
@@ -38,6 +34,11 @@
 .cf-text-mono-sm {
   font: var(--cf-type-mono-sm);
   letter-spacing: var(--cf-tracking-mono-sm);
+}
+/* 要放在 font 簡寫之後，否則會被簡寫重設回 normal */
+.cf-text-mono-md,
+.cf-text-mono-sm {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Toggle ── */
@@ -173,4 +174,85 @@
 .cf-segmented__item:focus-visible {
   outline: var(--cf-focus-ring);
   outline-offset: calc(var(--cf-focus-offset) * -1);
+}
+
+/* ── Slider ── */
+.cf-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-xs);
+}
+.cf-slider[data-disabled] {
+  opacity: 0.38;
+}
+.cf-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cf-gutter-md);
+}
+.cf-slider__label {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.cf-slider__value {
+  color: var(--cf-primary);
+  white-space: nowrap;
+}
+.cf-slider__desc {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+
+/*
+ * 把手 16px；已填滿段的終點對齊把手中心：8px + (軌道寬 − 16px) × 比例。
+ * 只對顏色做過渡，拖曳時填滿段直接跟手。
+ */
+.cf-slider__input {
+  --cf-slider-thumb: 16px;
+  --cf-slider-stop: calc(
+    var(--cf-slider-thumb) / 2 + (100% - var(--cf-slider-thumb)) * var(--cf-slider-fraction, 0)
+  );
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.cf-slider__input:disabled {
+  cursor: not-allowed;
+}
+.cf-slider__input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--cf-radius-full);
+  background: linear-gradient(
+    to right,
+    var(--cf-primary-container) var(--cf-slider-stop),
+    var(--cf-surface-container-high) var(--cf-slider-stop)
+  );
+}
+.cf-slider__input::-webkit-slider-thumb {
+  width: var(--cf-slider-thumb);
+  height: var(--cf-slider-thumb);
+  margin-top: -5px;
+  border: 3px solid var(--cf-primary-container);
+  border-radius: var(--cf-radius-full);
+  background: var(--cf-on-primary-container);
+  appearance: none;
+  transition: box-shadow var(--cf-dur-state) var(--cf-ease-state);
+}
+.cf-slider__input:hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgb(225 29 72 / 0.24);
+}
+/* 把手是偽元素，outline 畫不上去；以兩層陰影畫出與其他元件相同的 2px 焦點環 */
+.cf-slider__input:focus-visible {
+  outline: none;
+}
+.cf-slider__input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 var(--cf-focus-offset) var(--cf-surface-container),
+    0 0 0 calc(var(--cf-focus-offset) + 2px) var(--cf-primary);
 }

@@ -100,15 +100,48 @@ p {
   outline-offset: var(--cf-focus-offset);
 }
 
-/* ── 設定區佔位（4-2-01 填入） ── */
-.popup-placeholder {
-  padding: var(--cf-gutter-md);
-  border: 1px dashed var(--cf-outline-variant);
+/* ── 排版設定（預覽稿 01「智慧排版模式」到「節制預載」之間） ── */
+.layout {
+  display: flex;
+  flex-direction: column;
+  /* 比 Popup 各區之間的 12px 緊一階，讓排版設定讀起來是同一組 */
+  gap: var(--cf-gutter-sm);
+}
+.layout__title {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-lg);
+  letter-spacing: var(--cf-tracking-label-lg);
+}
+.layout__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-xs);
+}
+.layout__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-gutter-sm);
+}
+/* 條漫模式：整列淡化；內層分段已停用，不再疊加自己的淡化 */
+.layout__row[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.layout__row[aria-disabled='true'] .cf-segmented {
+  opacity: 1;
+}
+
+/* 功能開關與閱讀寬度收在同一張卡片，以分隔線區隔；淡化只作用在內容，分隔線不跟著變淡 */
+.layout__group {
+  border: 1px solid var(--cf-outline-variant);
   border-radius: var(--cf-radius);
-  color: var(--cf-outline);
-  font: var(--cf-type-label-sm);
-  letter-spacing: var(--cf-tracking-label-sm);
-  text-align: center;
+  background: var(--cf-surface-container);
+}
+.layout__item {
+  padding: var(--cf-gutter-sm) var(--cf-gutter-md);
+}
+.layout__item + .layout__item {
+  border-top: 1px solid var(--cf-outline-variant);
 }
 
 /* ── 網站狀態卡片（預覽稿 04「單站記憶」） ── */

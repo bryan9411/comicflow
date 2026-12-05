@@ -1,7 +1,9 @@
 import type { StatusResponse } from '@/src/core/messages'
+import { useSettings } from '@/src/popup/useSettings'
 import { useTabStatus, type TabError } from '@/src/popup/useTabStatus'
 import { Toggle } from '@/src/ui/components/Toggle'
 import { Close, MenuBook, Warning } from '@/src/ui/icons'
+import { LayoutSettings } from './LayoutSettings'
 import { SiteCard, hostOf } from './SiteCard'
 
 function Subtitle({ origin, status }: { origin: string | null; status: StatusResponse | null }) {
@@ -71,6 +73,7 @@ function immersiveDescription(loading: boolean, status: StatusResponse | null): 
 export function App() {
   const { origin, status, loading, error, setActive, site, setRemembered, answerClearRule } =
     useTabStatus()
+  const { settings, update } = useSettings()
 
   return (
     <main class="popup" aria-busy={loading}>
@@ -87,8 +90,7 @@ export function App() {
             disabled={loading || !status || status.detect === 'none'}
             onChange={setActive}
           />
-          {/* 排版設定在 4-2-01 填入 */}
-          <div class="popup-placeholder">設定載入中</div>
+          {settings && <LayoutSettings settings={settings} onChange={update} />}
           {origin && !loading && (
             <SiteCard
               origin={origin}
