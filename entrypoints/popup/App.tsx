@@ -72,8 +72,18 @@ function immersiveDescription(loading: boolean, status: StatusResponse | null): 
 }
 
 export function App() {
-  const { tabId, origin, status, loading, error, setActive, site, setRemembered, answerClearRule } =
-    useTabStatus()
+  const {
+    tabId,
+    origin,
+    status,
+    loading,
+    error,
+    setActive,
+    site,
+    setRemembered,
+    answerClearRule,
+    clearSiteRule,
+  } = useTabStatus()
   const { settings, update } = useSettings()
 
   return (
@@ -101,7 +111,14 @@ export function App() {
               onAnswerClearRule={answerClearRule}
             />
           )}
-          {tabId !== null && !loading && <SiteTools tabId={tabId} disabled={!status} />}
+          {tabId !== null && !loading && (
+            <SiteTools
+              tabId={tabId}
+              status={status}
+              hasRule={site.hasRule}
+              onClearRule={clearSiteRule}
+            />
+          )}
         </>
       )}
 

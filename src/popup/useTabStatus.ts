@@ -25,9 +25,17 @@ export interface SiteState {
   error: SiteError | null
   /** 剛取消記住、且此網站有「指給我看」的規則：詢問是否一併清除。 */
   askClearRule: boolean
+  /** 此網站有「指給我看」的自訂規則。 */
+  hasRule: boolean
 }
 
-const INITIAL_SITE: SiteState = { remembered: false, busy: true, error: null, askClearRule: false }
+const INITIAL_SITE: SiteState = {
+  remembered: false,
+  busy: true,
+  error: null,
+  askClearRule: false,
+  hasRule: false,
+}
 
 export interface TabState {
   tabId: number | null
@@ -91,9 +99,12 @@ export function useTabStatus() {
         if (cancelled) return
         setState(next)
         if (!next.origin || next.error) return
-        const remembered = await readRemembered(next.origin)
+        const [remembered, rule] = await Promise.all([
+          readRemembered(next.origin),
+          getRule(next.origin),
+        ])
         if (cancelled) return
-        setSite({ ...INITIAL_SITE, remembered, busy: false })
+        setSite({ ...INITIAL_SITE, remembered, busy: false, hasRule: Boolean(rule) })
       })
       .catch((error: unknown) => console.error('[ComicFlow] 讀取網站紀錄失敗', error))
     return () => {
@@ -134,25 +145,40 @@ export function useTabStatus() {
       const pending = remember
         ? rememberSiteWithPermission(origin)
         : forgetSiteWithPermission(origin)
-      setSite({ remembered: remember, busy: true, error: null, askClearRule: false })
+      setSite((s) => ({ ...s, remembered: remember, busy: true, error: null, askClearRule: false }))
       pending
         .then(async ({ remembered, error }) => {
-          const askClearRule = !remember && !remembered ? Boolean(await getRule(origin)) : false
-          setSite({ remembered, busy: false, error: error ?? null, askClearRule })
+          const hasRule = Boolean(await getRule(origin))
+          const askClearRule = !remember && !remembered && hasRule
+          setSite({ remembered, busy: false, error: error ?? null, askClearRule, hasRule })
         })
         .catch(async (error: unknown) => {
           console.error('[ComicFlow] 更新記住此網站失敗', error)
           const remembered = await readRemembered(origin).catch(() => !remember)
-          setSite({
+          setSite((s) => ({
+            ...s,
             remembered,
             busy: false,
             error: remember ? 'denied' : 'remove-failed',
             askClearRule: false,
-          })
+          }))
         })
     },
     [state, site.busy],
   )
+
+  /** 清除此網站的自訂規則；目前閱讀器的結果不變，重新整理後才改用其他偵測方式。 */
+  const clearSiteRule = useCallback(async () => {
+    const { origin } = state
+    if (!origin) return
+    try {
+      await clearRule(origin)
+      setSite((s) => ({ ...s, hasRule: false }))
+    } catch (error) {
+      console.error('[ComicFlow] 清除自訂規則失敗', error)
+      throw error
+    }
+  }, [state])
 
   /** 回答「同時清除指給我看的規則？」。 */
   const answerClearRule = useCallback(
@@ -160,12 +186,10 @@ export function useTabStatus() {
       const { origin } = state
       setSite((s) => ({ ...s, askClearRule: false }))
       if (!clear || !origin) return
-      clearRule(origin).catch((error: unknown) => {
-        console.error('[ComicFlow] 清除自訂規則失敗', error)
-      })
+      clearSiteRule().catch(() => {})
     },
-    [state],
+    [state, clearSiteRule],
   )
 
-  return { ...state, setActive, site, setRemembered, answerClearRule }
+  return { ...state, setActive, site, setRemembered, answerClearRule, clearSiteRule }
 }

@@ -275,6 +275,44 @@ p {
   outline-offset: var(--cf-focus-offset);
 }
 
+/* ── 偵測狀態列：色調只表示可信度，綠＝確定抓對、中性＝推測或保底、琥珀＝降級或找不到 ── */
+.status-banner {
+  --tone: var(--cf-outline);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cf-gutter-sm);
+  padding: var(--cf-gutter-sm) var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container-low);
+  color: var(--cf-on-surface);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.status-banner[data-tone='ok'] {
+  --tone: var(--cf-success);
+}
+.status-banner[data-tone='warn'] {
+  --tone: var(--cf-accent);
+}
+.status-banner:not([data-tone='neutral']) {
+  border-color: color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 8%, var(--cf-surface-container-low));
+}
+.status-banner__icon {
+  flex-shrink: 0;
+  /* 對齊第一行文字（18px 行高、16px 圖示） */
+  margin-top: 1px;
+  color: var(--tone);
+}
+.status-banner__keep {
+  white-space: nowrap;
+}
+.status-banner__num {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── 網站工具：自動偵測不準時的保底按鈕 ── */
 .site-tools {
   display: flex;
@@ -338,6 +376,48 @@ p {
 }
 .site-tools__error svg {
   flex-shrink: 0;
+}
+
+/* 自訂規則列：與按鈕列同寬，清除規則用文字按鈕，避免和兩個保底工具搶視線 */
+.site-tools__rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-gutter-sm);
+  padding: 0 var(--cf-gutter-xs);
+}
+.site-tools__rule-text,
+.site-tools__note {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.site-tools__note {
+  padding: 0 var(--cf-gutter-xs);
+}
+.site-tools__text-btn {
+  flex-shrink: 0;
+  padding: var(--cf-gutter-xs);
+  margin: calc(-1 * var(--cf-gutter-xs));
+  border: 0;
+  border-radius: var(--cf-radius-sm);
+  background: transparent;
+  color: var(--cf-primary);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  cursor: pointer;
+}
+.site-tools__text-btn:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.site-tools__text-btn:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: 0;
+}
+.site-tools__text-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 /* ── 受限頁面／失敗說明 ── */
