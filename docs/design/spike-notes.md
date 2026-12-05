@@ -1,6 +1,6 @@
 # 技術驗證探勘筆記（slice-1-2）
 
-> 這份筆記記錄 1-2-02、1-2-03 的探勘結果與實機測試步驟，結論在 1-3-01 整理成決策紀錄。
+> 這份筆記記錄 1-2-02、1-2-03 的探勘結果與實機測試步驟。結論已整理成決策紀錄 `docs/design/001-injection-image-source-and-chapter-switch.md`；探勘程式在 1-3-02 刪除，原始碼見 commit `c9006c5`。
 
 ## 1-2-02 漫畫人圖片來源與下一話連結
 
@@ -83,6 +83,11 @@
 - 頁面有 `<meta name="referrer" content="no-referrer-when-downgrade">`。
 - **圖片有防盜連**：用 `new Image()` 從本話頁面載入本話的圖，預設 Referer（完整章節網址）成功（2/2）；`referrerPolicy = 'no-referrer'`（2/2）與 `'origin'`（只帶 `https://www.manhuaren.com/`，1/1）都失敗。
 - 1-2-03 時進一步發現：從本話頁面載入**下一話**的圖也失敗（3/3），推測 CDN 會核對 Referer 是否為該圖所屬章節的網址。
+
+條漫補測（2026-12-05，1-3-01 時 Claude 在內建瀏覽器開 `/m1603864/`，主世界讀取）：
+
+- `isBar = true`、`newImgs.length = 180`（檔名 `1_…`～`180_…` 不重複），`#cp_img` 中也有 180 張 `<img class="lazy">`，`data-src` 與 `newImgs` 一致，寬 720px。
+- 1-2-H1 看到的 75 張是目測誤差；`unpackPacker` 解出的 180 個網址正確。
 
 
 ## 1-2-03 下一話預取與快取命中
@@ -181,5 +186,7 @@ Claude 以 CDP（`--remote-debugging-pipe`）啟動獨立的 Chrome 158（暫存
 ### 給 1-3-01 的結論
 
 1. **注入**：點擊注入 + 記住後 `registerContentScripts` 的流程可行。同源換話後 activeTab 仍有效，未記住的網站也能在換話後由背景腳本自動重新注入。
-2. **取圖**：漫畫人逐頁模式要從主世界讀 `newImgs`（`executeScript({ world: 'MAIN' })`），或在隔離世界解開打包腳本（`unpackPacker`，不用 `eval`）；兩種都可行。條漫（`isBar = true`）沒有經由擴充套件實測。
+2. **取圖**：漫畫人逐頁模式要從主世界讀 `newImgs`（`executeScript({ world: 'MAIN' })`），或在隔離世界解開打包腳本（`unpackPacker`，不用 `eval`）；兩種都可行。條漫（`isBar = true`）沒有經由擴充套件實測，1-3-01 在內建瀏覽器補測主世界結果（見 1-2-02 實機結果）。
 3. **換話快取**：HTML 無法被快取（`cache-control: private`），每次約 3.6 KB、約 200～500 ms。秒開只能靠預載下一話的圖片；而預載下一話的圖必須讓請求帶下一話網址當 Referer（B'）。**這是否算「繞過網站保護」需要使用者決定。** 如果不採用 B'，換話後才開始載圖，只能靠話內的節制預載。
+
+→ 決策見 001：未記住的網站換話後由背景腳本重新注入；漫畫人在隔離世界解開打包腳本取圖；不預取 HTML，只有宣告 `preloadReferrer` 的適配器用 B' 預載下一話前幾張圖（使用者已同意），其他網站用 `new Image()`。

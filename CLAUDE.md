@@ -69,7 +69,7 @@ feat: 大圖候選收集與聚類
 
 - **權限最小化**：`permissions` 只能有 `activeTab`、`scripting`、`storage`；網站權限只能放在 `optional_host_permissions`，且只在使用者按「記住此網站」時針對該網站來源（`https://example.com/*`）請求。不得加入 `host_permissions`、`<all_urls>` 常駐權限、`tabs`、`webRequest`、`downloads`、`history`。
 - **不主動讀取網頁**：沒有使用者點擊擴充圖示、也沒有記住該網站時，不得注入任何腳本。
-- **不下載、不儲存圖片**：圖片只透過 `<img>`／`new Image()` 在記憶體中載入；不得寫入 IndexedDB、Cache Storage、檔案或 `chrome.storage`。
+- **不下載、不儲存圖片**：圖片只透過 `<img>`／`new Image()` 在記憶體中載入；不得寫入 IndexedDB、Cache Storage、檔案或 `chrome.storage`。唯一例外：宣告 `preloadReferrer: 'next-chapter'` 的專屬適配器預載下一話時，可用 `fetch(圖, { mode: 'no-cors', referrer: 同源的下一話網址 })`，不讀取回應、只留在瀏覽器 HTTP 快取；通用引擎與自訂規則不得改 Referer（見 `docs/design/001-*.md`）。
 - **不送出任何資料**：不得有分析、遙測、遠端設定或任何對漫畫網站以外的連線；不得從網路載入程式碼、字型或圖示（MV3 也禁止遠端程式碼）。
 - **保留原站紀錄**：換話一律用 `location.assign(下一話網址)` 實際跳轉，不得用 history.pushState 偽造換話或在同一頁塞入下一話內容。
 - **不破圖、不硬抓**：偵測到 Canvas 繪製的漫畫頁時，只做降級（隱藏干擾＋深色背景＋快捷鍵），不得嘗試讀取 Canvas 像素或繞過網站保護。

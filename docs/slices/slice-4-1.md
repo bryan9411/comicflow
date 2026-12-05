@@ -1,6 +1,6 @@
 # slice-4-1 Popup 外框與啟動流程
 
-> ⚠️ 4-1-02、4-1-03 的啟動與記住網站流程可能在 **1-3-01** 依決策紀錄 `docs/design/001-*.md` 調整；實作前確認此註記已改為「已依 001 更新」。
+> 已依 001 更新：點擊啟動與記住網站流程經實測可行，不變；4-1-03 加入「以實際權限為準」的同步修正。換話後的自動重新進入在 5-2-02 處理，不影響本子切片。
 
 > 階段：slice-4 Popup 設定面板
 > 上一個子切片：slice-3-4 快捷鍵與 HUD｜下一個子切片：slice-4-2 排版設定
@@ -53,10 +53,14 @@
 
 ### 4-1-03 feat: 記住此網站開關
 - **UI**：是
-- **預計檔案**（5）：`entrypoints/popup/SiteCard.tsx`、`entrypoints/popup/App.tsx`、`src/core/site-registry.ts`、`entrypoints/background.ts`、`tests/core/site-registry.test.ts`
+- **預計檔案**（6）：`entrypoints/popup/SiteCard.tsx`、`entrypoints/popup/App.tsx`、`src/popup/useTabStatus.ts`、`src/core/site-registry.ts`、`entrypoints/background.ts`、`tests/core/site-registry.test.ts`
 - **實作重點**：
   - `SiteCard`：網站名稱（有適配器時顯示「漫畫人 (manhuaren.com)」，否則顯示網域）＋狀態文字（「已記住此網站 · 適配器運作中」「已記住此網站 · 自動聚類運作中」「未記住 · 點擊圖示時才啟動」）＋「單站記憶」開關。
   - 開啟：`requestSitePermission(origin)`（必須在點擊事件中同步呼叫，不能先 await 其他非同步工作）→ 成功後 `rememberSite` → 通知背景 `syncContentScripts`；使用者拒絕權限時開關彈回並顯示「未取得此網站權限」。
   - 關閉：`removeSitePermission` → `forgetSite` → `syncContentScripts`，同時清除該網站的自訂規則（先詢問「同時清除指給我看的規則？」用 Popup 內的確認列，不用 `confirm()`）。
   - 背景：`permissions.onRemoved`（使用者從 Chrome 設定移除權限）時同步更新 site-registry。
-- **驗證**：`pnpm test`（記住／忘記與權限移除時的同步）；手動：記住 → 重新整理自動進入；從 `chrome://extensions` 移除網站權限 → 重新開 Popup 開關為關閉。
+  - **以實際權限為準**（001 第 1 節附帶發現）：
+    - 開啟時 1-2-01 是先寫 `remembered: true` 再等權限對話框；Popup 在對話框期間被關閉會留下沒有權限的 `remembered: true`。`useTabStatus` 讀取網站狀態與背景 `syncContentScripts` 時，`remembered: true` 但 `hasSitePermission` 為 `false` 的紀錄一律視為未記住並寫回 `false`。
+    - 關閉時 `removeSitePermission` 失敗：把 `remembered` 還原成與實際權限一致，開關顯示實際狀態並提示「無法移除此網站權限」，不要讓紀錄與開關不一致。
+  - 狀態文字「未記住 · 點擊圖示時才啟動」維持；未記住的網站換話後同一分頁仍會自動進入（5-2-02），不需要在這裡提示。
+- **驗證**：`pnpm test`（記住／忘記、權限移除時的同步、`remembered: true` 但沒有權限時被修正）；實機（Claude 以 CDP 載入擴充套件）：記住 → 重新整理自動進入；以 `permissions.remove` 模擬從設定移除網站權限 → 重新開 Popup 開關為關閉。權限對話框本身在無頭模式無法回應，用預先加上 `host_permissions` 的測試版 manifest 驗證後續流程，回報中註明對話框未實測。
