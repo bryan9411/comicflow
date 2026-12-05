@@ -1,0 +1,604 @@
+<!DOCTYPE html><html lang="zh-Hant" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>漫畫人純淨閱讀器 — 黑色五葉草 第352話</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F59E0B',
+        'success': '#10B981',
+        'light-primary': '#B80035',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E11D48',
+        'light-on-primary-container': '#FFFAF9',
+        'light-secondary': '#855300',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEA619',
+        'light-on-secondary-container': '#684000',
+        'light-background': '#FCF8FC',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FCF8FC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2F7',
+        'light-surface-container': '#F0EDF1',
+        'light-surface-container-high': '#EAE7EB',
+        'light-on-surface': '#1B1B1E',
+        'light-on-surface-variant': '#5C3F40',
+        'light-outline': '#906F70',
+        'light-outline-variant': '#E5BDBE',
+        'dark-primary': '#FFB3B6',
+        'dark-on-primary': '#68001A',
+        'dark-primary-container': '#E11D48',
+        'dark-on-primary-container': '#FFFAF9',
+        'dark-secondary': '#FFB95F',
+        'dark-on-secondary': '#472A00',
+        'dark-secondary-container': '#EE9800',
+        'dark-on-secondary-container': '#5B3800',
+        'dark-tertiary': '#74D8BD',
+        'dark-on-tertiary': '#00382D',
+        'dark-background': '#121215',
+        'dark-on-background': '#E4E1E6',
+        'dark-surface': '#121215',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F24',
+        'dark-surface-container-high': '#2A2A32',
+        'dark-surface-container-highest': '#35343C',
+        'dark-on-surface': '#E4E1E6',
+        'dark-on-surface-variant': '#C8C5CA',
+        'dark-outline': '#929094',
+        'dark-outline-variant': '#35343C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'hud-fade': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hud-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hud-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .hud-glass {
+      background-color: rgba(28, 28, 33, 0.88);
+    }
+    .popup-glass {
+      background-color: rgba(27, 27, 30, 0.96);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
+  <div id="app-root" class="min-h-[1024px] flex flex-col bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Chrome Desktop Browser Frame -->
+    <header class="sticky top-0 z-40 bg-dark-surface-container-lowest border-b border-dark-outline-variant">
+      <!-- Tab Strip -->
+      <div class="flex items-center justify-between px-gutter-md pt-gutter-sm bg-dark-surface-container-lowest">
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Window Traffic Lights -->
+          <div class="flex items-center gap-1.5 mr-gutter-sm" aria-hidden="true">
+            <span class="w-3 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-3 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-3 h-3 rounded-full bg-dark-surface-container-highest"></span>
+          </div>
+          <!-- Active Tab -->
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-t bg-dark-surface-container text-dark-on-surface border-t border-x border-dark-outline-variant">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">黑色五葉草 第352話 - 漫畫人</span>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">純淨中</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Manifest V3</span>
+        </div>
+      </div>
+
+      <!-- Chrome Omnibox & Extension Toolbar -->
+      <div class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-dark-surface-container">
+        <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
+          <button type="button" aria-label="上一頁" class="p-1 rounded hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <button type="button" aria-label="重新整理" class="p-1 rounded hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          </button>
+        </div>
+
+        <!-- Address Bar -->
+        <div class="flex-1 max-w-2xl flex items-center justify-between gap-gutter-sm px-gutter-md py-1 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[15px] text-dark-tertiary" aria-hidden="true">lock</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant truncate">https://www.manhuaren.com/m1377592/</span>
+          </div>
+          <!-- COMPONENT: badge-status -->
+          <span id="adapter-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-tertiary font-label text-label-sm shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-tertiary"></span>
+            <span data-design-text-token="label-sm">漫畫人適配器</span>
+          </span>
+        </div>
+
+        <!-- Extension Action Icon -->
+        <div class="flex items-center gap-gutter-sm">
+          <button id="popup-trigger-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-expanded="true" aria-controls="extension-popup" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm hover:opacity-90 transition duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-sm">閱讀設定</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Reading Canvas -->
+    <main id="reader-viewport" class="relative flex-1 flex flex-col items-center justify-center px-page-margin py-gutter-xl bg-dark-surface transition-colors duration-state-change ease-state-change">
+
+      <!-- Simulated Clutter Banner (Visible ONLY when Pure Mode is toggled OFF) -->
+      <div id="clutter-banner" class="hidden w-full max-w-5xl mb-gutter-lg p-gutter-md rounded bg-dark-surface-container-high border border-dark-outline-variant">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">warning</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">已關閉純淨模式：顯示原網站頂部導覽列、兩側推薦欄與下載懸浮提示（點擊右上角開關或按 P 鍵立即淨化）</span>
+          </div>
+          <button id="restore-pure-btn" type="button" class="px-gutter-md py-1 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">恢復純淨模式</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Spread Auto-Detection Indicator (Shown when viewing double-page spread) -->
+      <div id="spread-indicator" class="hidden mb-gutter-md inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[15px] text-accent" aria-hidden="true">fit_screen</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-secondary">偵測到雙頁大跨頁 · 已自動單獨置中顯示</span>
+      </div>
+
+      <!-- Manga Stage -->
+      <div id="manga-stage" class="w-full flex flex-col items-center justify-center">
+        <!-- Populated & updated dynamically by JS for Double / Strip / Single modes -->
+      </div>
+
+      <!-- Preload Next Chapter Toast -->
+      <div id="preload-toast" class="hidden mt-gutter-lg inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[16px] text-dark-tertiary" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">已無縫接續《黑色五葉草》第 353 話（零白屏切換）</span>
+      </div>
+
+      <!-- Chrome Extension Popup Panel (Top-Right Floating) -->
+      <aside id="extension-popup" aria-label="漫境擴充套件設定面板" class="fixed top-24 right-6 z-50 w-[340px] rounded-md popup-glass backdrop-blur-md border border-dark-outline-variant shadow-2xl p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Popup Header -->
+        <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-dark-primary-container flex items-center justify-center text-dark-on-primary-container">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">漫境 PureManga</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">manhuaren.com · 第352話</span>
+            </div>
+          </div>
+          <button id="popup-close-btn" type="button" aria-label="關閉設定面板" class="p-1 rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-high transition duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Mode Selector (3 Modes) -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">智慧排版模式</span>
+          <div class="grid grid-cols-3 gap-gutter-xs p-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+            <button type="button" data-mode-btn="strip" class="mode-btn py-1.5 px-gutter-xs rounded font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface transition duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">條漫模式</span>
+            </button>
+            <button type="button" data-mode-btn="single" class="mode-btn py-1.5 px-gutter-xs rounded font-label text-label-sm text-dark-on-surface-variant hover:text-dark-on-surface transition duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">單頁模式</span>
+            </button>
+            <button type="button" data-mode-btn="double" class="mode-btn py-1.5 px-gutter-xs rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm transition duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">雙頁並排</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Reading Direction (RTL / LTR) -->
+        <div id="direction-row" class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">翻頁方向</span>
+          <div class="inline-flex p-0.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+            <button type="button" id="dir-rtl-btn" class="px-gutter-sm py-1 rounded font-label text-label-sm bg-dark-surface-container-high text-dark-on-surface transition duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">日漫右開 RTL</span>
+            </button>
+            <button type="button" id="dir-ltr-btn" class="px-gutter-sm py-1 rounded font-label text-label-sm text-dark-on-surface-variant transition duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">左開 LTR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Feature Toggles -->
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Toggle: Pure Mode -->
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant cursor-pointer">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">純淨沉浸模式（隱藏干擾）</span>
+            <button id="toggle-pure" type="button" role="switch" aria-checked="true" aria-label="純淨沉浸模式" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="pointer-events-none inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary-container transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </label>
+
+          <!-- Toggle: Spread Auto-Detect -->
+          <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant cursor-pointer">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">跨頁寬圖自動偵測</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">大跨頁單獨置中不被拆開</span>
+            </div>
+            <button id="toggle-spread" type="button" role="switch" aria-checked="true" aria-label="跨頁寬圖自動偵測" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="pointer-events-none inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary-container transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </label>
+
+          <!-- Toggle: Blank Page Alignment Compensation -->
+          <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant cursor-pointer">
+            <div class="flex flex-col">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">雙頁空白頁對齊補償</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">插入空白佔位頁修正封面錯位</span>
+            </div>
+            <button id="toggle-blank-align" type="button" role="switch" aria-checked="false" aria-label="雙頁空白頁對齊補償" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-surface-container-highest border border-dark-outline-variant transition-colors duration-state-change ease-state-change">
+              <span class="pointer-events-none inline-block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-dark-on-surface-variant transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </label>
+
+          <!-- Toggle: Seamless Strip Stitching -->
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant cursor-pointer">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">統一圖片寬度與無縫拼接</span>
+            <button id="toggle-seamless" type="button" role="switch" aria-checked="true" aria-label="統一圖片寬度與無縫拼接" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="pointer-events-none inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary-container transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </label>
+        </div>
+
+        <!-- Width Slider -->
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">閱讀寬度比例</span>
+            <span id="width-value-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">84%</span>
+          </div>
+          <input id="width-slider" type="range" min="50" max="100" value="84" step="2" class="w-full h-1.5 rounded-full bg-dark-surface-container-highest accent-dark-primary-container cursor-pointer">
+        </label>
+
+        <!-- Next Chapter Preload & Seamless Jump (Restrained 1-3 pages + URL jump) -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-xs">
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="節制預載中" class="inline-block w-2 h-2 rounded-full bg-dark-tertiary"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">節制預載下 1–3 張 · 保留原站紀錄</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary tabular-nums">第 353 話就緒</span>
+          </div>
+          <button id="next-chapter-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg hover:opacity-90 transition duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">秒開跳轉第 353 話（保留紀錄）</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+        <!-- Keyboard Shortcuts Footer -->
+        <div class="flex items-center justify-between text-dark-on-surface-variant pt-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">←/→·WASD</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Alt+滾輪放大</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">v/Esc 沉浸</span>
+        </div>
+      </aside>
+
+      <!-- Minimal Translucent Bottom HUD -->
+      <nav id="bottom-hud" aria-label="閱讀進度控制列" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-gutter-md px-gutter-lg py-gutter-sm rounded-full hud-glass backdrop-blur-md border border-dark-outline-variant shadow-xl transition-opacity duration-hud-fade ease-hud-fade">
+        <button id="hud-prev-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="上一組頁面" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-primary-container hover:text-dark-on-primary-container transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+        </button>
+
+        <div class="flex items-center gap-gutter-md">
+          <span id="hud-chapter-label" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">黑色五葉草 · 第 352 話</span>
+          <span class="w-px h-3.5 bg-dark-outline-variant" aria-hidden="true"></span>
+          <span id="hud-page-label" data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary tabular-nums">P. 14–15 / 18</span>
+        </div>
+
+        <button id="hud-next-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="下一組頁面" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-dark-surface-container-high text-dark-on-surface hover:bg-dark-primary-container hover:text-dark-on-primary-container transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+        </button>
+      </nav>
+
+    </main>
+  </div>
+
+  <script data-stitch-original-script="e1f2d62e460604f3===../../images/manga_spread_16_17.jpg|||2df482daf5907b18===../../images/manga_page_14.jpg|||bb6f4c8331933ae5===../../images/manga_page_15.jpg|||2df482daf5907b18===../../images/manga_page_14.jpg|||2df482daf5907b18===../../images/manga_page_14.jpg|||bb6f4c8331933ae5===../../images/manga_page_15.jpg|||2df482daf5907b18===../../images/manga_page_14.jpg|||bb6f4c8331933ae5===../../images/manga_page_15.jpg|||e1f2d62e460604f3===../../images/manga_spread_16_17.jpg|||2df482daf5907b18===../../images/manga_page_14.jpg|||bb6f4c8331933ae5===../../images/manga_page_15.jpg">
+    (function () {
+      const state = {
+        mode: 'double',        // 'double' | 'strip' | 'single'
+        direction: 'rtl',      // 'rtl' | 'ltr'
+        pureMode: true,
+        spreadDetect: true,
+        blankAlign: false,
+        seamlessStrip: true,
+        widthPct: 84,
+        chapter: 352,
+        spreadIndex: 0,        // 0 = P.14-15, 1 = P.16-17 (wide spread)
+        singlePage: 14
+      };
+
+      const mangaStage = document.getElementById('manga-stage');
+      const spreadIndicator = document.getElementById('spread-indicator');
+      const clutterBanner = document.getElementById('clutter-banner');
+      const preloadToast = document.getElementById('preload-toast');
+      const hudChapterLabel = document.getElementById('hud-chapter-label');
+      const hudPageLabel = document.getElementById('hud-page-label');
+      const extensionPopup = document.getElementById('extension-popup');
+      const popupTriggerBtn = document.getElementById('popup-trigger-btn');
+      const popupCloseBtn = document.getElementById('popup-close-btn');
+      const directionRow = document.getElementById('direction-row');
+      const widthSlider = document.getElementById('width-slider');
+      const widthValueLabel = document.getElementById('width-value-label');
+
+      function updateSwitchUI(btn, checked) {
+        btn.setAttribute('aria-checked', String(checked));
+        const thumb = btn.querySelector('span');
+        if (checked) {
+          btn.classList.remove('bg-dark-surface-container-highest', 'border', 'border-dark-outline-variant');
+          btn.classList.add('bg-dark-primary-container');
+          thumb.classList.remove('translate-x-0.5', 'bg-dark-on-surface-variant');
+          thumb.classList.add('translate-x-4', 'bg-dark-on-primary-container');
+        } else {
+          btn.classList.add('bg-dark-surface-container-highest', 'border', 'border-dark-outline-variant');
+          btn.classList.remove('bg-dark-primary-container');
+          thumb.classList.add('translate-x-0.5', 'bg-dark-on-surface-variant');
+          thumb.classList.remove('translate-x-4', 'bg-dark-on-primary-container');
+        }
+      }
+
+      function renderManga() {
+        mangaStage.style.maxWidth = state.widthPct + '%';
+        spreadIndicator.classList.add('hidden');
+        hudChapterLabel.textContent = `黑色五葉草 · 第 ${state.chapter} 話`;
+
+        if (state.mode === 'double') {
+          directionRow.classList.remove('opacity-40', 'pointer-events-none');
+          if (state.spreadIndex === 1 && state.spreadDetect) {
+            spreadIndicator.classList.remove('hidden');
+            hudPageLabel.textContent = 'P. 16–17 / 18 (跨頁)';
+            mangaStage.innerHTML = `
+              <div class="w-full max-w-5xl rounded overflow-hidden border border-dark-outline-variant shadow-2xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCxEwhQSRQ-c1NJHHfIzTFvxTd2LVQOOvZIdVhUcjMZD183wblKC8rIxv1MiVIzUN6uMINN1PHFExVepIqprPajI47TjwY8x8J8YmMsVlreR6wfQczb6JccRUpwpoJiIwDVrLzbXfZ17L3GAW0gXbRif475ycvpqlLpD8NU5fQXCdBwEsSYspqrEHqg3fwYecmTTomX6P7zIcfD-D0wLVfWe4m9bseyll-EVzJDysJJFWsh9HsDHZMVeToEu8M" alt="黑色五葉草 第${state.chapter}話 跨頁寬圖" class="w-full h-auto block object-contain">
+              </div>
+            `;
+          } else if (state.blankAlign) {
+            hudPageLabel.textContent = '空白佔位 + P. 14 / 18';
+            const blankSlot = `
+              <div class="flex flex-col items-center justify-center bg-dark-surface-container-low border border-dashed border-dark-outline-variant p-gutter-lg min-h-[420px]">
+                <span class="font-label text-label-sm text-dark-on-surface-variant">空白佔位頁（對齊補償）</span>
+              </div>
+            `;
+            const pageSlot = `
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgjp25cDLLwoTd1DEF-Ni_amAe5ROlwwAokAxZEeRcE0sLqXfVmpTnns4v1yGL9WQe3x1KNaVh_EGPzf7rJpx6AFcWlObaJ7tJspKJwT8ocIXyeFpWw4-3CAVhePsiaxRvKHnHDiEcbw-SC5MpRIZI3zTxCMy9Ik8n6cfXWT10Pq5_NVN1xnbkpJIluXmAEMhf1vwIuYYK_1WwuZBkWMPO4I-_sLjPUb76tIfXAtMp8uxKiP3qqgI" alt="黑色五葉草 第${state.chapter}話 P.14" class="w-full h-auto block object-cover">
+              </div>
+            `;
+            const leftHtml = state.direction === 'rtl' ? pageSlot : blankSlot;
+            const rightHtml = state.direction === 'rtl' ? blankSlot : pageSlot;
+            mangaStage.innerHTML = `
+              <div class="grid grid-cols-2 gap-1 w-full max-w-4xl rounded overflow-hidden border border-dark-outline-variant shadow-2xl bg-dark-surface-container-lowest">
+                ${leftHtml}
+                ${rightHtml}
+              </div>
+            `;
+          } else {
+            const leftImg = state.direction === 'rtl' ? 'https://lh3.googleusercontent.com/aida/ALJJyrBw3cr7CUOSZdkoHcTpdu4Q2HWjGfMnzJ47OcMrUWMmOpFfYNCjJCkCyweudehhK-eSCJoxM6MVL2PtehKJQx0Egvvxlh2-Lk221RlffcG3t8Flw1F6c0hRKHdUGZIhVADRrU-vox-ly-sFQv0wUP0JIW2hpdvUskE9AjS8JUW74zNBtjOQ4DxcSZSSHT-8UWw4jBWtEVK30CtvTZSeNhXBsAHH5TGnFjirDHvpbgZvYF5OgQnXLRcl' : 'https://lh3.googleusercontent.com/aida/ALJJyrCgjp25cDLLwoTd1DEF-Ni_amAe5ROlwwAokAxZEeRcE0sLqXfVmpTnns4v1yGL9WQe3x1KNaVh_EGPzf7rJpx6AFcWlObaJ7tJspKJwT8ocIXyeFpWw4-3CAVhePsiaxRvKHnHDiEcbw-SC5MpRIZI3zTxCMy9Ik8n6cfXWT10Pq5_NVN1xnbkpJIluXmAEMhf1vwIuYYK_1WwuZBkWMPO4I-_sLjPUb76tIfXAtMp8uxKiP3qqgI';
+            const rightImg = state.direction === 'rtl' ? 'https://lh3.googleusercontent.com/aida/ALJJyrCgjp25cDLLwoTd1DEF-Ni_amAe5ROlwwAokAxZEeRcE0sLqXfVmpTnns4v1yGL9WQe3x1KNaVh_EGPzf7rJpx6AFcWlObaJ7tJspKJwT8ocIXyeFpWw4-3CAVhePsiaxRvKHnHDiEcbw-SC5MpRIZI3zTxCMy9Ik8n6cfXWT10Pq5_NVN1xnbkpJIluXmAEMhf1vwIuYYK_1WwuZBkWMPO4I-_sLjPUb76tIfXAtMp8uxKiP3qqgI' : 'https://lh3.googleusercontent.com/aida/ALJJyrBw3cr7CUOSZdkoHcTpdu4Q2HWjGfMnzJ47OcMrUWMmOpFfYNCjJCkCyweudehhK-eSCJoxM6MVL2PtehKJQx0Egvvxlh2-Lk221RlffcG3t8Flw1F6c0hRKHdUGZIhVADRrU-vox-ly-sFQv0wUP0JIW2hpdvUskE9AjS8JUW74zNBtjOQ4DxcSZSSHT-8UWw4jBWtEVK30CtvTZSeNhXBsAHH5TGnFjirDHvpbgZvYF5OgQnXLRcl';
+            const leftLabel = state.direction === 'rtl' ? 'P.15' : 'P.14';
+            const rightLabel = state.direction === 'rtl' ? 'P.14' : 'P.15';
+            hudPageLabel.textContent = 'P. 14–15 / 18';
+            mangaStage.innerHTML = `
+              <div class="grid grid-cols-2 gap-1 w-full max-w-4xl rounded overflow-hidden border border-dark-outline-variant shadow-2xl bg-dark-surface-container-lowest">
+                <div class="relative">
+                  <img src="${leftImg}" alt="黑色五葉草 第${state.chapter}話 ${leftLabel}" class="w-full h-auto block object-cover">
+                </div>
+                <div class="relative">
+                  <img src="${rightImg}" alt="黑色五葉草 第${state.chapter}話 ${rightLabel}" class="w-full h-auto block object-cover">
+                </div>
+              </div>
+            `;
+          }
+        } else if (state.mode === 'strip') {
+          directionRow.classList.add('opacity-40', 'pointer-events-none');
+          hudPageLabel.textContent = 'P. 14–17 / 18 (條漫)';
+          const gapClass = state.seamlessStrip ? 'gap-0' : 'gap-4';
+          const secondWidth = state.seamlessStrip ? 'w-full' : 'w-4/5';
+          mangaStage.innerHTML = `
+            <div class="flex flex-col items-center ${gapClass} w-full max-w-2xl rounded overflow-hidden border border-dark-outline-variant shadow-2xl">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgjp25cDLLwoTd1DEF-Ni_amAe5ROlwwAokAxZEeRcE0sLqXfVmpTnns4v1yGL9WQe3x1KNaVh_EGPzf7rJpx6AFcWlObaJ7tJspKJwT8ocIXyeFpWw4-3CAVhePsiaxRvKHnHDiEcbw-SC5MpRIZI3zTxCMy9Ik8n6cfXWT10Pq5_NVN1xnbkpJIluXmAEMhf1vwIuYYK_1WwuZBkWMPO4I-_sLjPUb76tIfXAtMp8uxKiP3qqgI" alt="第14頁" class="w-full h-auto block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw3cr7CUOSZdkoHcTpdu4Q2HWjGfMnzJ47OcMrUWMmOpFfYNCjJCkCyweudehhK-eSCJoxM6MVL2PtehKJQx0Egvvxlh2-Lk221RlffcG3t8Flw1F6c0hRKHdUGZIhVADRrU-vox-ly-sFQv0wUP0JIW2hpdvUskE9AjS8JUW74zNBtjOQ4DxcSZSSHT-8UWw4jBWtEVK30CtvTZSeNhXBsAHH5TGnFjirDHvpbgZvYF5OgQnXLRcl" alt="第15頁" class="${secondWidth} h-auto block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCxEwhQSRQ-c1NJHHfIzTFvxTd2LVQOOvZIdVhUcjMZD183wblKC8rIxv1MiVIzUN6uMINN1PHFExVepIqprPajI47TjwY8x8J8YmMsVlreR6wfQczb6JccRUpwpoJiIwDVrLzbXfZ17L3GAW0gXbRif475ycvpqlLpD8NU5fQXCdBwEsSYspqrEHqg3fwYecmTTomX6P7zIcfD-D0wLVfWe4m9bseyll-EVzJDysJJFWsh9HsDHZMVeToEu8M" alt="第16-17跨頁" class="w-full h-auto block">
+            </div>
+          `;
+        } else if (state.mode === 'single') {
+          directionRow.classList.add('opacity-40', 'pointer-events-none');
+          const imgSrc = state.singlePage === 14 ? 'https://lh3.googleusercontent.com/aida/ALJJyrCgjp25cDLLwoTd1DEF-Ni_amAe5ROlwwAokAxZEeRcE0sLqXfVmpTnns4v1yGL9WQe3x1KNaVh_EGPzf7rJpx6AFcWlObaJ7tJspKJwT8ocIXyeFpWw4-3CAVhePsiaxRvKHnHDiEcbw-SC5MpRIZI3zTxCMy9Ik8n6cfXWT10Pq5_NVN1xnbkpJIluXmAEMhf1vwIuYYK_1WwuZBkWMPO4I-_sLjPUb76tIfXAtMp8uxKiP3qqgI' : 'https://lh3.googleusercontent.com/aida/ALJJyrBw3cr7CUOSZdkoHcTpdu4Q2HWjGfMnzJ47OcMrUWMmOpFfYNCjJCkCyweudehhK-eSCJoxM6MVL2PtehKJQx0Egvvxlh2-Lk221RlffcG3t8Flw1F6c0hRKHdUGZIhVADRrU-vox-ly-sFQv0wUP0JIW2hpdvUskE9AjS8JUW74zNBtjOQ4DxcSZSSHT-8UWw4jBWtEVK30CtvTZSeNhXBsAHH5TGnFjirDHvpbgZvYF5OgQnXLRcl';
+          hudPageLabel.textContent = `P. ${state.singlePage} / 18`;
+          mangaStage.innerHTML = `
+            <div class="flex justify-center w-full">
+              <img src="${imgSrc}" alt="黑色五葉草 第${state.chapter}話 第${state.singlePage}頁" class="max-h-[78vh] w-auto rounded border border-dark-outline-variant shadow-2xl object-contain">
+            </div>
+          `;
+        }
+      }
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.modeBtn;
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            b.classList.remove('bg-dark-primary-container', 'text-dark-on-primary-container');
+            b.classList.add('text-dark-on-surface-variant');
+          });
+          btn.classList.add('bg-dark-primary-container', 'text-dark-on-primary-container');
+          btn.classList.remove('text-dark-on-surface-variant');
+          renderManga();
+        });
+      });
+
+      // Direction buttons
+      const dirRtlBtn = document.getElementById('dir-rtl-btn');
+      const dirLtrBtn = document.getElementById('dir-ltr-btn');
+      dirRtlBtn.addEventListener('click', () => {
+        state.direction = 'rtl';
+        dirRtlBtn.classList.add('bg-dark-surface-container-high', 'text-dark-on-surface');
+        dirRtlBtn.classList.remove('text-dark-on-surface-variant');
+        dirLtrBtn.classList.remove('bg-dark-surface-container-high', 'text-dark-on-surface');
+        dirLtrBtn.classList.add('text-dark-on-surface-variant');
+        renderManga();
+      });
+      dirLtrBtn.addEventListener('click', () => {
+        state.direction = 'ltr';
+        dirLtrBtn.classList.add('bg-dark-surface-container-high', 'text-dark-on-surface');
+        dirLtrBtn.classList.remove('text-dark-on-surface-variant');
+        dirRtlBtn.classList.remove('bg-dark-surface-container-high', 'text-dark-on-surface');
+        dirRtlBtn.classList.add('text-dark-on-surface-variant');
+        renderManga();
+      });
+
+      // Toggles
+      const togglePureBtn = document.getElementById('toggle-pure');
+      const toggleSpreadBtn = document.getElementById('toggle-spread');
+      const toggleBlankAlignBtn = document.getElementById('toggle-blank-align');
+      const toggleSeamlessBtn = document.getElementById('toggle-seamless');
+      const restorePureBtn = document.getElementById('restore-pure-btn');
+
+      function setPureMode(val) {
+        state.pureMode = val;
+        updateSwitchUI(togglePureBtn, val);
+        clutterBanner.classList.toggle('hidden', val);
+      }
+
+      togglePureBtn.addEventListener('click', () => setPureMode(!state.pureMode));
+      restorePureBtn.addEventListener('click', () => setPureMode(true));
+
+      toggleSpreadBtn.addEventListener('click', () => {
+        state.spreadDetect = !state.spreadDetect;
+        updateSwitchUI(toggleSpreadBtn, state.spreadDetect);
+        renderManga();
+      });
+
+      toggleBlankAlignBtn.addEventListener('click', () => {
+        state.blankAlign = !state.blankAlign;
+        updateSwitchUI(toggleBlankAlignBtn, state.blankAlign);
+        renderManga();
+      });
+
+      toggleSeamlessBtn.addEventListener('click', () => {
+        state.seamlessStrip = !state.seamlessStrip;
+        updateSwitchUI(toggleSeamlessBtn, state.seamlessStrip);
+        renderManga();
+      });
+
+      // Width slider
+      widthSlider.addEventListener('input', (e) => {
+        state.widthPct = Number(e.target.value);
+        widthValueLabel.textContent = state.widthPct + '%';
+        mangaStage.style.maxWidth = state.widthPct + '%';
+      });
+
+      // Popup open/close
+      function togglePopup(forceState) {
+        const isHidden = extensionPopup.classList.contains('hidden');
+        const nextOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+        extensionPopup.classList.toggle('hidden', !nextOpen);
+        popupTriggerBtn.setAttribute('aria-expanded', String(nextOpen));
+      }
+      popupTriggerBtn.addEventListener('click', () => togglePopup());
+      popupCloseBtn.addEventListener('click', () => togglePopup(false));
+
+      // Page navigation
+      function stepPage(delta) {
+        if (state.mode === 'double') {
+          state.spreadIndex = state.spreadIndex === 0 ? 1 : 0;
+        } else if (state.mode === 'single') {
+          state.singlePage = state.singlePage === 14 ? 15 : 14;
+        }
+        renderManga();
+      }
+      document.getElementById('hud-prev-btn').addEventListener('click', () => stepPage(-1));
+      document.getElementById('hud-next-btn').addEventListener('click', () => stepPage(1));
+
+      // Next Chapter Seamless Jump
+      document.getElementById('next-chapter-btn').addEventListener('click', () => {
+        state.chapter = 353;
+        state.spreadIndex = 0;
+        preloadToast.classList.remove('hidden');
+        renderManga();
+      });
+
+      // Keyboard Shortcuts (Arrow keys, WASD, v / Escape)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'd' || e.key === 'A' || e.key === 'D') {
+          stepPage(1);
+        } else if (e.key === 'v' || e.key === 'V') {
+          setPureMode(true);
+        } else if (e.key === 'Escape') {
+          setPureMode(false);
+        }
+      });
+
+      renderManga();
+    })();
+  </script>
+
+
+</body></html>
