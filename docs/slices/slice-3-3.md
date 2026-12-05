@@ -37,9 +37,9 @@
 - **UI**：否
 - **預計檔案**（2）：`src/reader/spread-pairing.ts`、`tests/reader/spread-pairing.test.ts`
 - **實作重點**：
-  - `pairPages(pages: { index: number; width?: number; height?: number }[], opts: { wideDetect: boolean; blankOffset: boolean }): Spread[]`，`Spread = { kind: 'pair'; first: number; second: number | 'blank' } | { kind: 'single'; index: number } | { kind: 'wide'; index: number }`。
+  - `pairPages(pages: { index: number; width?: number; height?: number }[], opts: { wideDetect: boolean; blankOffset: boolean }): Spread[]`，`Spread = { kind: 'pair'; first: number | 'blank'; second: number } | { kind: 'single'; index: number } | { kind: 'wide'; index: number }`。
   - 寬圖判斷：`width / height ≥ 1.1`（尺寸未知視為非寬圖）；`wideDetect` 關閉時寬圖也參與一般配對。
-  - `blankOffset: true` 時在最前面插入一個空白頁（第 1 組為 `blank` ＋ 第 1 頁）。
+  - `blankOffset: true` 時在最前面插入一個空白頁（第 1 組為 `blank` ＋ 第 1 頁）。第 1 頁就是寬圖時捨棄空白頁（單獨顯示空白沒有意義）。
   - 遇到寬圖：先把落單的前一頁輸出為 `single`，寬圖輸出為 `wide`，之後重新開始配對。最後一頁落單時輸出 `single`。
   - 方向不影響配對，只影響版面左右順序（在 3-3-03 處理）。
   - `spreadIndexOfPage(spreads, pageIndex)` 供切換模式時保留位置。
