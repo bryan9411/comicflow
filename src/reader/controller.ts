@@ -2,8 +2,9 @@
  * 閱讀器控制器：持有偵測結果與「是否在純淨沉浸模式中」。
  *
  * 偵測到圖片時掛上閱讀器覆蓋層，讀到設定後依閱讀模式建立版面並渲染頁面；
- * 沉浸期間訂閱設定變更：切換閱讀模式時重建版面並保留目前頁碼，其他設定直接套用。
- * 偵測到 Canvas 站時改走降級模式（不掛覆蓋層）。
+ * 沉浸期間訂閱設定變更：切換閱讀模式時重建版面並保留目前頁碼，其他設定交給版面就地套用
+ * （雙頁重新配對、條漫更新寬度，都保持目前閱讀位置）；「護眼深色背景」切換閱讀畫布底色。
+ * 偵測到 Canvas 站時改走降級模式（不掛覆蓋層），只套用「護眼深色背景」。
  * 退出時只卸下（還原原站），保留偵測結果；再次進入直接重來，不重新偵測。
  *
  * 翻頁與捲動快捷鍵經 `navigate()` 執行（對應表見 navigation.ts）；
@@ -27,7 +28,7 @@ import { createSingleLayout } from './layouts/single'
 import { createSpreadLayout } from './layouts/spread'
 import { createStripLayout } from './layouts/strip'
 import type { Layout } from './layouts/types'
-import { mountReader } from './mount'
+import { mountReader, setReaderBackground } from './mount'
 import { CHAPTER_END_EVENT, isLastPage, scrollDelta, type NavAction } from './navigation'
 import { createZoom } from './zoom'
 
@@ -235,6 +236,7 @@ export function createController(
           function apply(settings: Settings): void {
             const previous = applied
             applied = settings
+            setReaderBackground(reader.viewport, settings.darkBackground)
             if (!current.layout || !previous) return
             zoom.reset()
             if (previous.mode !== settings.mode) {
@@ -277,6 +279,7 @@ export function createController(
               if (session !== current) return // 設定讀到前已退出
               // 讀取期間若已收到變更，以較新的變更為準
               applied ??= loaded
+              setReaderBackground(reader.viewport, applied.darkBackground)
               build(applied, 0)
             })
             .catch((error: unknown) => console.error('[ComicFlow] 版面渲染失敗', error))
@@ -285,13 +288,27 @@ export function createController(
         case 'canvas': {
           // 進入時才找畫布：網站可能在偵測後重新產生 canvas
           const handle = degrade(doc, { canvases: readerCanvases(doc), purifySelectors })
-          session = {
+          /** 讀取期間已收到變更時，不再以讀到的舊設定覆蓋。 */
+          let changed = false
+          const unsubscribe = subscribeSettings((settings) => {
+            if (session !== current) return
+            changed = true
+            handle.setDarkBackground(settings.darkBackground)
+          })
+          const current: Session = {
             degraded: true,
             layout: null,
             settings: null,
             navigate: () => false,
-            end: () => handle.exit(),
+            end() {
+              unsubscribe()
+              handle.exit()
+            },
           }
+          session = current
+          void settingsOrDefault(loadSettings).then((loaded) => {
+            if (session === current && !changed) handle.setDarkBackground(loaded.darkBackground)
+          })
           return { ok: true }
         }
         case 'none':

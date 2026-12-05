@@ -40,6 +40,14 @@
   outline: none;
 }
 
+/* 關閉護眼深色背景：只換閱讀畫布與佔位底色；文字色不動，提示條（深色底）維持可讀 */
+.cf-viewport[data-cf-light] {
+  --cf-bg: #ffffff;
+  --cf-placeholder: #ececf0;
+  --cf-scrollbar: #c9c7cc;
+  color-scheme: light;
+}
+
 .cf-strip {
   --cf-strip-width: 760px;
   display: flex;

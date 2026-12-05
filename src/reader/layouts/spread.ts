@@ -132,6 +132,11 @@ export function createSpreadLayout(
   let hintTimers: ReturnType<typeof setTimeout>[] = []
   /** 上一次顯示的寬圖頁索引，同一張寬圖重新配對時不重複提示。 */
   let lastWide: number | null = null
+  /**
+   * 重新配對時要保持可見的頁：使用者最後翻到的那一組閱讀順序在前的頁。
+   * 重新配對本身不更新它，來回切換空白頁補償才不會每次往前偏一頁。
+   */
+  let anchor = 0
 
   function spreadPagesInput(): SpreadPage[] {
     return pages.map((page) => ({ index: page.index, ...sizes.get(page.index) }))
@@ -242,6 +247,7 @@ export function createSpreadLayout(
     const next = Math.min(Math.max(Math.trunc(target), 0), spreads.length - 1)
     if (next === current && !force) return
     current = next
+    anchor = spreadPages(spreads[next]!)[0] ?? anchor
 
     const from = Math.max(next - SPREAD_NEIGHBORS, 0)
     const to = Math.min(next + SPREAD_NEIGHBORS, spreads.length - 1)
@@ -279,12 +285,13 @@ export function createSpreadLayout(
     emit()
   }
 
-  /** 依目前的尺寸與設定重新配對，保持目前頁可見。 */
+  /** 依目前的尺寸與設定重新配對，保持使用者最後翻到的頁可見。 */
   function repair(): void {
     if (!stage || current < 0) return
-    const anchor = layout.currentPage()[0] ?? 0
+    const keep = anchor
     spreads = pair()
-    show(spreadIndexOfPage(spreads, anchor), true)
+    show(spreadIndexOfPage(spreads, keep), true)
+    anchor = keep
   }
 
   function applyDirection(): void {
@@ -333,6 +340,7 @@ export function createSpreadLayout(
     current = -1
     pendingPage = 0
     lastWide = null
+    anchor = 0
   }
 
   viewport.addEventListener('click', onClick)

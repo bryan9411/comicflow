@@ -9,6 +9,8 @@ import readerCss from './reader.css?inline'
 import { lockPage, unlockPage } from './page-lock'
 
 export const HOST_TAG = 'comicflow-root'
+/** 加在 `.cf-viewport` 上（Shadow DOM 內）：關閉護眼深色背景時改為白底。 */
+export const LIGHT_ATTR = 'data-cf-light'
 
 export interface ReaderHandle {
   readonly host: HTMLElement
@@ -52,4 +54,9 @@ export function mountReader(chapter: ChapterData, doc: Document = document): Rea
       unlockPage(doc)
     },
   }
+}
+
+/** 閱讀畫布背景：深色 `#121215` 或白色 `#FFFFFF`；HUD 與提示條維持深色。 */
+export function setReaderBackground(viewport: HTMLElement, dark: boolean): void {
+  viewport.toggleAttribute(LIGHT_ATTR, !dark)
 }

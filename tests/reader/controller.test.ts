@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData, DetectResult } from '@/src/core/types'
 import { createController, createLayoutFor, type ControllerOptions } from '@/src/reader/controller'
-import type { DegradeOptions } from '@/src/reader/degrade'
+import type { DegradeHandle, DegradeOptions } from '@/src/reader/degrade'
 import type { Layout } from '@/src/reader/layouts/types'
 import type { ReaderHandle } from '@/src/reader/mount'
 
@@ -165,8 +165,9 @@ describe('Canvas 站', () => {
     document.body.innerHTML = `<main><canvas width="800" height="1150"></canvas><canvas width="20" height="20"></canvas></main>`
     const { mount } = fakeMount()
     const exit = vi.fn()
-    const degrade = vi.fn<(doc: Document, options: DegradeOptions) => { exit: () => void }>(() => ({
+    const degrade = vi.fn<(doc: Document, options: DegradeOptions) => DegradeHandle>(() => ({
       exit,
+      setDarkBackground: vi.fn(),
     }))
     const c = createController(
       { kind: 'canvas', title: 't' },

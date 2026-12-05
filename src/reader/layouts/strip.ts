@@ -9,6 +9,7 @@
  *
  * 「統一圖片寬度與無縫拼接」開啟時 `.cf-strip[data-unify]`：每頁撐滿閱讀寬度、頁間零間距；
  * 關閉時每頁以原始寬度（`--cf-natural-width`）顯示、不超過閱讀寬度，頁間 8px。
+ * 改變閱讀寬度或統一寬度會改變每頁高度：套用前記下視窗頂端在哪一頁的哪個比例，套用後捲回同一處。
  */
 
 import type { Settings } from '@/src/core/settings-schema'
@@ -203,6 +204,23 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     )
   }
 
+  /** 套用會改變頁面高度的變更，並讓視窗頂端停在同一頁的同一比例位置。 */
+  function keepPosition(change: () => void): void {
+    const scrollTop = viewport.scrollTop
+    const tops = pageEls.map(pageTop)
+    const index = Math.max(
+      tops.findLastIndex((top) => top <= scrollTop + BOUNDARY_EPSILON),
+      0,
+    )
+    const el = pageEls[index]
+    const before = el?.getBoundingClientRect().height ?? 0
+    const ratio = before > 0 ? (scrollTop - tops[index]!) / before : 0
+    change()
+    if (!el || scrollTop <= 0) return
+    const after = el.getBoundingClientRect().height
+    viewport.scrollTo({ top: pageTop(el) + ratio * after, behavior: 'auto' })
+  }
+
   function goToBoundary(direction: 1 | -1): void {
     const target = boundaryPage(pageEls.map(pageTop), viewport.scrollTop, direction)
     if (target >= 0) layout.goTo(target)
@@ -234,7 +252,11 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     update(nextSettings) {
       const previous = settings
       settings = nextSettings
-      applySettings()
+      const resized =
+        previous?.stripWidth !== nextSettings.stripWidth ||
+        previous.unifyWidth !== nextSettings.unifyWidth
+      if (strip && pageEls.length > 0 && resized) keepPosition(applySettings)
+      else applySettings()
       if (!strip || pageEls.length === 0) return
       if (!nextSettings.unifyWidth) hideHint()
       else if (!previous?.unifyWidth || previous.stripWidth !== nextSettings.stripWidth) {

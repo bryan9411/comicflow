@@ -2,6 +2,7 @@
  * Canvas 站的降級模式：漫畫頁畫在 `<canvas>` 上無法重組，只隱藏干擾元素並換成深色背景。
  *
  * 對原站只加 `data-comicflow-*` 屬性與一支 `<style data-comicflow>`，退出時完整移除。
+ * 背景依「護眼深色背景」設定為 `#121215` 或 `#FFFFFF`（`data-comicflow-degraded="dark|light"`）。
  * 絕不讀取 canvas 像素，也不改動 canvas 本身（連屬性都不加）。
  */
 
@@ -16,9 +17,13 @@ export interface DegradeOptions {
   canvases: readonly HTMLCanvasElement[]
   /** 適配器額外要隱藏的元素。 */
   purifySelectors?: readonly string[]
+  /** 深色背景（預設）或白色背景。 */
+  darkBackground?: boolean
 }
 
 export interface DegradeHandle {
+  /** 切換深色／白色背景。 */
+  setDarkBackground(dark: boolean): void
   /** 移除樣式與屬性，還原原站。 */
   exit(): void
 }
@@ -33,7 +38,8 @@ export function degradeCss(selectors: readonly string[]): string {
   )
   return [
     ...hide,
-    `html[${DEGRADED_ATTR}], html[${DEGRADED_ATTR}] body { background: #121215 !important; color: #e4e1e6 !important; color-scheme: dark; }`,
+    `html[${DEGRADED_ATTR}='dark'], html[${DEGRADED_ATTR}='dark'] body { background: #121215 !important; color: #e4e1e6 !important; color-scheme: dark; }`,
+    `html[${DEGRADED_ATTR}='light'], html[${DEGRADED_ATTR}='light'] body { background: #ffffff !important; color: #1b1b1f !important; color-scheme: light; }`,
     // 畫布外圍的容器常有淺色底，改透明讓深色背景透出來
     `[${KEEP_ATTR}] { background-color: transparent !important; }`,
   ].join('\n')
@@ -51,7 +57,9 @@ function ancestorsOf(canvases: readonly HTMLCanvasElement[]): Set<Element> {
 export function enterDegraded(doc: Document, options: DegradeOptions): DegradeHandle {
   const kept = [...ancestorsOf(options.canvases)]
   for (const el of kept) el.setAttribute(KEEP_ATTR, '')
-  doc.documentElement.setAttribute(DEGRADED_ATTR, '')
+  const setDarkBackground = (dark: boolean): void =>
+    doc.documentElement.setAttribute(DEGRADED_ATTR, dark ? 'dark' : 'light')
+  setDarkBackground(options.darkBackground ?? true)
 
   const style = doc.createElement('style')
   style.setAttribute('data-comicflow', '')
@@ -60,6 +68,9 @@ export function enterDegraded(doc: Document, options: DegradeOptions): DegradeHa
 
   let exited = false
   return {
+    setDarkBackground(dark) {
+      if (!exited) setDarkBackground(dark)
+    },
     exit() {
       if (exited) return
       exited = true
