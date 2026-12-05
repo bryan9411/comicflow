@@ -72,7 +72,18 @@
 
 ### 實機結果
 
-（1-2-H2 填寫）
+（2026-12-05，Claude 透過 Claude in Chrome 在使用者的 Chrome 中操作。**沒有載入 ComicFlow 擴充套件**，探勘程式的邏輯改在頁面主世界用 DevTools 等效的 JavaScript 執行；經由擴充套件的實測見文末「1-2-H2 擴充套件實測」，結果一致。）
+
+網址：`/m191225/`（黑色五叶草 第1话，逐頁模式）。
+
+- 主世界讀得到 `newImgs`（52 張，與頁數一致），`isBar = false`、`DM5_CHAPTERENDURL = "/m191225-end/"`、`pageNow = 1`、`imgsLen = 1`。
+- `nextPage`、`prevPage`、`pushHistory`、`setReadHistory`、`openwinnextchapter` 都存在。
+- DOM 中只有一張 `<img class="lazy">`（1107×1600，有 `data-src`），沒有 `<canvas>`。證實逐頁模式只看 DOM 拿不到整話。
+- 「下一章」：`javascript:pushHistory('/m191589/')`，與 curl 分析一致。第 1 話的「上一章」是 `javascript:void(0);`。
+- 頁面有 `<meta name="referrer" content="no-referrer-when-downgrade">`。
+- **圖片有防盜連**：用 `new Image()` 從本話頁面載入本話的圖，預設 Referer（完整章節網址）成功（2/2）；`referrerPolicy = 'no-referrer'`（2/2）與 `'origin'`（只帶 `https://www.manhuaren.com/`，1/1）都失敗。
+- 1-2-03 時進一步發現：從本話頁面載入**下一話**的圖也失敗（3/3），推測 CDN 會核對 Referer 是否為該圖所屬章節的網址。
+
 
 ## 1-2-03 下一話預取與快取命中
 
@@ -116,4 +127,59 @@
 
 ### 實機結果
 
-（1-2-H2 填寫）
+（2026-12-05，同上：Claude 在使用者的 Chrome 中以頁面主世界的 JavaScript 執行，沒有經過 ComicFlow 擴充套件。每次都用沒看過的章節：第1话 → 第2话 → 第3话 → 第4话。）
+
+| 方式 | 預取 | 跳轉後下一話 HTML | 跳轉後前幾張圖 |
+|---|---|---|---|
+| A `<link rel="prefetch">`（2 次） | `load`，約 200 ms | **未命中**：Network 出現第二次 GET，`transferSize` 約 3.7 KB、約 180～205 ms | 未預取 |
+| B `fetch` + `new Image()` | HTML 200、約 195 ms、20 張圖網址 | **未命中**：同上（約 184 ms） | `new Image()` 預載**全部失敗**（防盜連，見下） |
+| B' `fetch` + `fetch(圖, { mode: 'no-cors', referrer: 下一話網址 })` | 2 張預載後，從本頁用 `<img>` 載入成功（7 ms，來自快取） | — | 第 1 張圖的資源計時 `duration` 為 0，**命中快取**；頁面圖片正常顯示 |
+
+- **HTML 不會被快取重用**：連續兩次 `fetch` 同一話都走網路（`transferSize` 都是 3670），標頭為 `cache-control: private`、`pragma: No-Cache`、非標準格式的 `last-modified`，沒有 `etag`。`<link rel="prefetch">` 也沒有命中。HTML 只有 3～4 KB（壓縮後）、約 200 ms，影響不大，秒開要靠圖片。
+- **圖片網址穩定**：同一話連續兩次取得的 `key=` 相同，`fetch` 本頁 HTML 解出的網址與頁面 `newImgs` 完全相同，B 預載的 3 個網址與跳轉後頁面的網址一致（`sameAsPage` 3/3）。
+- **防盜連影響預載**：在本話頁面 `new Image()` 下一話的圖會失敗；改用 `fetch(no-cors)` 並把 `referrer` 設成下一話網址（同源網址，瀏覽器允許）可以成功，且會存進 HTTP 快取供下一話的 `<img>` 使用。**這等於替請求填上「下一話頁面會送的 Referer」，是否符合「不繞過網站保護」的產品規則，要在 1-3-01 決定。**
+- **閱讀紀錄**：每次跳轉後，Network 都出現 `POST /m{下一話}/userdata.ashx`（200），站方寫入了下一話的閱讀紀錄。
+- `unpackPacker` 的邏輯在瀏覽器中對第3话 HTML 也正確解出 20 個網址。
+
+## 1-2-H2 擴充套件實測（2026-12-05）
+
+Claude 以 CDP（`--remote-debugging-pipe`）啟動獨立的 Chrome 158（暫存設定檔、無頭模式），用 `Extensions.loadUnpacked` 載入 `.output/chrome-mv3/`，以 `Extensions.triggerAction` 模擬點擊工具列圖示，在內容腳本的隔離世界執行 `__comicflowSpike` 指令，並收集頁面、Popup、Service Worker 的 Console 與 Network 事件。每個情境都用新設定檔（快取為空），章節為黑色五叶草第1～7话。測試腳本放在 Claude 的暫存資料夾，未加入專案。
+
+### 1-2-01 權限流程
+
+| 情境 | 結果 |
+|---|---|
+| 未記住，點擊圖示 | Popup 顯示「已在此分頁啟動」，頁面 Console 出現 `[ComicFlow] reader injected via popup` 與 1-2-02 probe。✅ |
+| 同一頁再點一次 | `reader injected again via popup`，防重複注入有效。✅ |
+| 有網站權限但未記住，不點圖示 | 沒有注入、沒有註冊內容腳本，符合「不主動讀取網頁」。✅ |
+| 勾選「記住此網站」 | `sites` 寫入 `remembered: true`，註冊 `comicflow-reader`（`matches: https://www.manhuaren.com/*`、`persistAcrossSessions: true`）；重新整理後不點圖示即出現 `reader injected via registered`。✅（見下方限制） |
+| 取消勾選 | `remembered: false`、內容腳本取消註冊，重新整理後不再注入。✅（見下方限制） |
+
+限制：
+- 無頭模式無法回應 `permissions.request` 的權限對話框（Promise 一直等待）。所以「記住／取消」改用暫存的測試版 manifest（預先加上 `host_permissions: https://www.manhuaren.com/*`）驗證註冊與取消註冊。**權限對話框本身的允許／拒絕沒有實測。**
+- 測試版因為網站權限是必要權限，取消勾選時 `permissions.remove` 回報 `You cannot remove required permissions`，勾選框被還原成勾選。正式版的權限是選用權限，不會發生這個錯誤，但這也顯示：`removeSitePermission` 失敗時，`sites` 已改成 `false`，勾選框卻顯示勾選，兩者不一致（4-1-02 改寫 Popup 時處理）。
+- Popup 的設計是先寫入 `remembered: true` 再等權限對話框；若使用者拒絕，`forgetSite` 會還原。但如果 Popup 在對話框期間被關閉，`remembered: true` 會留下（背景腳本只在有權限時註冊，不會誤注入）。
+
+### activeTab 在換話後是否被收回
+
+**沒有被收回（同源跳轉）。** 未記住、沒有網站權限（`permissions.getAll().origins` 為 `[]`）的分頁，點擊圖示注入後執行 `go()`（`location.assign` 到下一話），背景腳本在新頁面載入完成時 `executeScript` 成功，A、B 兩次都出現「背景腳本在跳轉後成功注入（未記住網站，activeTab 仍有效）」。
+
+→ 換話後即使沒記住網站，背景腳本也能自動重新進入閱讀器，不需要使用者再點一次圖示。跨網域跳轉沒有測試（換話都在同一網站）。
+
+### 1-2-03 經由擴充套件的預取結果
+
+| 方式 | 預取 | 跳轉後 HTML | 跳轉後前 2 張圖 |
+|---|---|---|---|
+| A `<link rel="prefetch">`（未記住、已記住各 1 次） | `load` | 一般網路請求，`fromPrefetchCache: false` | 一般網路請求 |
+| B `fetch` + `new Image()`（未記住、已記住各 1 次） | HTML 200；3 張圖 **403**（Referer 是本話網址） | 一般網路請求 | 一般網路請求（403 不會被快取） |
+| B' `fetch` + `fetch(圖, { mode: 'no-cors', referrer: 下一話網址 })`（在內容腳本隔離世界） | 2 張 200，請求的 Referer 確實是下一話網址 | 一般網路請求 | **`fromDiskCache: true`** ✅ |
+
+- 換話後站方每次都送出 `POST userdata.ashx`，閱讀紀錄有更新。
+- 抵達報告的 `preloaded[].sameAsPage` 都是 `true`：預載的圖片網址與下一話實際使用的相同。
+- 已記住網站時，跳轉後內容腳本自動注入並印出 `arrival`，背景腳本的試注入也成功（已記住，有網站權限）。
+
+### 給 1-3-01 的結論
+
+1. **注入**：點擊注入 + 記住後 `registerContentScripts` 的流程可行。同源換話後 activeTab 仍有效，未記住的網站也能在換話後由背景腳本自動重新注入。
+2. **取圖**：漫畫人逐頁模式要從主世界讀 `newImgs`（`executeScript({ world: 'MAIN' })`），或在隔離世界解開打包腳本（`unpackPacker`，不用 `eval`）；兩種都可行。條漫（`isBar = true`）沒有經由擴充套件實測。
+3. **換話快取**：HTML 無法被快取（`cache-control: private`），每次約 3.6 KB、約 200～500 ms。秒開只能靠預載下一話的圖片；而預載下一話的圖必須讓請求帶下一話網址當 Referer（B'）。**這是否算「繞過網站保護」需要使用者決定。** 如果不採用 B'，換話後才開始載圖，只能靠話內的節制預載。

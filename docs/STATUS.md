@@ -25,12 +25,12 @@
 - [x] **slice-1-1 專案骨架** → `docs/slices/slice-1-1.md`
   - [x] 1-1-01 chore: 建立 WXT + TypeScript 專案骨架
   - [x] 1-1-02 chore: 加入 ESLint、Prettier、Vitest 與檢查指令
-- [ ] **slice-1-2 技術驗證原型** → `docs/slices/slice-1-2.md`
+- [x] **slice-1-2 技術驗證原型** → `docs/slices/slice-1-2.md`
   - [x] 👤 1-2-H1 提供漫畫人測試網址
   - [x] 1-2-01 feat: 點擊注入與記住此網站（最小 Popup）
   - [x] 1-2-02 spike: 漫畫人圖片來源與下一話連結探勘
   - [x] 1-2-03 spike: 下一話預取與快取命中驗證
-  - [ ] 👤 1-2-H2 實機操作原型並回報結果
+  - [x] 👤 1-2-H2 實機操作原型並回報結果
 - [ ] **slice-1-3 決策紀錄** → `docs/slices/slice-1-3.md`
   - [ ] 1-3-01 docs: 記錄注入、取圖與換話策略決策
   - [ ] 1-3-02 chore: 移除技術驗證探勘程式
