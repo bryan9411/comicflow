@@ -1,0 +1,128 @@
+/*
+ * 底部極簡半透明 HUD（Shadow DOM 內，與 .cf-viewport 同層）。
+ * 膠囊浮在漫畫頁之上：微弱毛玻璃、1px 低對比邊框、柔和環境陰影；淡出只動透明度。
+ */
+
+.cf-hud {
+  --cf-hud-bg: rgb(31 31 36 / 0.72);
+  /* 比膠囊底色高一階：漫畫頁偏亮時，半透明膠囊上的按鈕仍看得出輪廓 */
+  --cf-hud-btn: #35343c;
+  --cf-hud-btn-hover: #e11d48;
+  --cf-hud-on-btn-hover: #fffaf9;
+  --cf-hud-muted: #c8c5ca;
+  --cf-hud-primary: #ffb3b6;
+
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: 9999px;
+  background: var(--cf-hud-bg);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.36),
+    0 2px 6px rgb(0 0 0 / 0.24);
+  color: var(--cf-on-bg);
+  font: 500 13px/18px var(--cf-font-label);
+  white-space: nowrap;
+  user-select: none;
+  opacity: 1;
+  transition: opacity var(--cf-hud-fade);
+}
+
+.cf-hud[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cf-hud-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--cf-hud-btn);
+  color: var(--cf-on-bg);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.cf-hud-btn:hover {
+  background: var(--cf-hud-btn-hover);
+  color: var(--cf-hud-on-btn-hover);
+}
+
+.cf-hud-btn:focus-visible {
+  outline: 2px solid var(--cf-focus);
+  outline-offset: 2px;
+}
+
+.cf-hud-btn > svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 作品名過長時截斷，話數永遠完整顯示 */
+.cf-hud-chapter {
+  display: flex;
+  min-width: 0;
+}
+
+.cf-hud-title {
+  min-width: 0;
+  max-width: 24em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-hud-episode {
+  flex: none;
+  white-space: pre;
+}
+
+.cf-hud-divider {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  background: var(--cf-outline-variant);
+}
+
+.cf-hud-progress {
+  flex: none;
+}
+
+.cf-hud-mode {
+  color: var(--cf-hud-muted);
+}
+
+.cf-hud-pages {
+  color: var(--cf-hud-primary);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hud,
+  .cf-hud-btn {
+    transition: none;
+  }
+}

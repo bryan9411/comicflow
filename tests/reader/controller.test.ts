@@ -328,3 +328,60 @@ describe('局部放大', () => {
     expect(zoom.reset).toHaveBeenCalledTimes(3)
   })
 })
+
+describe('底部 HUD', () => {
+  async function setup() {
+    const { mount } = fakeMount()
+    const sub = fakeSubscription()
+    const hud = {
+      element: document.createElement('nav'),
+      visible: true,
+      update: vi.fn(),
+      reveal: vi.fn(),
+      destroy: vi.fn(),
+    }
+    const createHud = vi.fn<NonNullable<ControllerOptions['hud']>>(() => hud)
+    const { layout, createLayout, loadSettings } = layoutOptions()
+    vi.mocked(layout.currentPage).mockReturnValue([0])
+    const c = createController(
+      { kind: 'images', chapter: { ...CHAPTER, pages: [...CHAPTER.pages, ...CHAPTER.pages] } },
+      { mount, createLayout, loadSettings, hud: createHud, ...sub },
+    )
+    c.enter()
+    await flush()
+    return { c, sub, hud, createHud, layout }
+  }
+
+  it('版面建立時以目前設定掛上，退出時移除', async () => {
+    const { c, hud, createHud } = await setup()
+    expect(createHud).toHaveBeenCalledTimes(1)
+    expect(createHud.mock.calls[0]![0]).toBe(viewport)
+    expect(createHud.mock.calls[0]![2]).toEqual(DEFAULT_SETTINGS)
+    c.exit()
+    expect(hud.destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('設定變更時更新，切換模式不重建 HUD', async () => {
+    const { sub, hud, createHud } = await setup()
+    const single: Settings = { ...DEFAULT_SETTINGS, mode: 'single' }
+    sub.emit(single)
+    const ltr: Settings = { ...single, direction: 'ltr' }
+    sub.emit(ltr)
+    expect(createHud).toHaveBeenCalledTimes(1)
+    expect(hud.update).toHaveBeenNthCalledWith(1, single)
+    expect(hud.update).toHaveBeenNthCalledWith(2, ltr)
+  })
+
+  it('翻頁與捲動時淡入', async () => {
+    const { c, hud, layout } = await setup()
+    c.navigate('next')
+    expect(hud.reveal).toHaveBeenCalledTimes(1)
+    expect(layout.goTo).toHaveBeenCalledWith(1)
+  })
+
+  it('HUD 的翻頁按鈕走同一套翻頁邏輯', async () => {
+    const { createHud, layout } = await setup()
+    createHud.mock.calls[0]![3].onNavigate('next')
+    expect(layout.goTo).toHaveBeenCalledWith(1)
+  })
+})

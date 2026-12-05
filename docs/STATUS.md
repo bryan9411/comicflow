@@ -68,7 +68,7 @@
 - [ ] **slice-3-4 快捷鍵與 HUD** → `docs/slices/slice-3-4.md`
   - [x] 3-4-01 feat: 翻頁與捲動快捷鍵
   - [x] 3-4-02 feat: Alt＋滾輪局部放大
-  - [ ] 3-4-03 feat: 底部半透明 HUD
+  - [x] 3-4-03 feat: 底部半透明 HUD
   - [ ] 👤 3-4-H1 漫畫人實機驗收閱讀器
 
 ## slice-4 Popup 設定面板

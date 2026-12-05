@@ -9,6 +9,7 @@
  * 翻頁與捲動快捷鍵經 `navigate()` 執行（對應表見 navigation.ts）；
  * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend`，並提示「已是本話最後一頁」。
  * Alt＋滾輪局部放大見 zoom.ts；翻頁、重建版面、套用設定時還原為 1 倍。
+ * 底部 HUD 見 hud.ts：版面建立時掛上，按翻頁鍵時淡入。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
@@ -20,6 +21,7 @@ import {
 import type { DetectResult, ReaderMode } from '@/src/core/types'
 import { readerCanvases } from '@/src/engine/canvas-detect'
 import { enterDegraded } from './degrade'
+import { createHud, type Hud } from './hud'
 import type { Keyboard } from './keyboard'
 import { createSingleLayout } from './layouts/single'
 import { createSpreadLayout } from './layouts/spread'
@@ -65,6 +67,7 @@ export interface ControllerOptions {
   subscribeSettings?: (cb: (settings: Settings) => void) => () => void
   createLayout?: (mode: ReaderMode, viewport: HTMLElement) => Layout
   zoom?: typeof createZoom
+  hud?: typeof createHud
 }
 
 /** 依閱讀模式建立版面。 */
@@ -108,6 +111,7 @@ export function createController(
     subscribeSettings = subscribeStoredSettings,
     createLayout = createLayoutFor,
     zoom: createZoomFor = createZoom,
+    hud: createHudFor = createHud,
   }: ControllerOptions = {},
 ): ReaderController {
   interface Session {
@@ -145,9 +149,11 @@ export function createController(
           // 先同步蓋上深色外框，設定讀到後才渲染頁面，避免閱讀寬度先錯再跳
           const reader = mount(result.chapter, doc)
           const zoom = createZoomFor(reader.viewport)
-          const { pages } = result.chapter
+          const { chapter } = result
+          const { pages } = chapter
           /** 目前套用中的設定；版面建立前收到的變更先記在這裡。 */
           let applied: Settings | null = null
+          let hud: Hud | null = null
           let hint: HTMLElement | null = null
           let hintTimers: ReturnType<typeof setTimeout>[] = []
 
@@ -177,6 +183,7 @@ export function createController(
           function navigate(action: NavAction, repeat: boolean): boolean {
             const layout = current.layout
             if (!layout || !applied) return false
+            hud?.reveal()
             const viewport = reader.viewport
             const visible = layout.currentPage()
             const last = isLastPage(visible, pages.length)
@@ -217,6 +224,13 @@ export function createController(
           function build(settings: Settings, page: number): void {
             zoom.reset()
             current.layout?.destroy()
+            // HUD 先掛上，才收得到版面渲染時發出的第一個 pagechange
+            if (hud) hud.update(settings)
+            else {
+              hud = createHudFor(reader.viewport, chapter, settings, {
+                onNavigate: (action) => navigate(action, false),
+              })
+            }
             current.layout = createLayout(settings.mode, reader.viewport)
             current.layout.render(pages, settings)
             if (page > 0) current.layout.goTo(page)
@@ -229,7 +243,10 @@ export function createController(
             zoom.reset()
             if (previous.mode !== settings.mode) {
               build(settings, current.layout.currentPage()[0] ?? 0)
-            } else current.layout.update(settings)
+            } else {
+              current.layout.update(settings)
+              hud?.update(settings)
+            }
           }
 
           const unsubscribe = subscribeSettings((settings) => {
@@ -250,6 +267,8 @@ export function createController(
             end() {
               hideHint()
               unsubscribe()
+              hud?.destroy()
+              hud = null
               zoom.destroy()
               current.layout?.destroy()
               current.layout = null
