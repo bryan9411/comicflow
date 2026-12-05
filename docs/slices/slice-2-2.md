@@ -34,7 +34,7 @@
 - **預計檔案**（4）：`src/engine/image-candidates.ts`、`src/engine/cluster.ts`、`tests/engine/cluster.test.ts`、`tests/fixtures/dom/mixed-ads.html`
 - **實作重點**：
   - `collectCandidates(doc, url)`：所有 `<img>`，以 `resolveImageSrc` 取得網址；尺寸取 `naturalWidth/Height`，未載入時取 `width/height` 屬性或 `getBoundingClientRect`，仍未知者保留但標記 `sizeKnown: false`。過濾：已知寬度 < 300px 或面積 < 120,000px²、包在連往其他網域的 `<a>` 中、祖先元素 id／class 含 `ad`、`ads`、`banner`、`sponsor`、`recommend`、`avatar`、`logo`、`comment`（以單字邊界比對，避免誤殺 `header`、`load`）。
-  - `clusterCandidates(cands)`：依文件順序走訪，相鄰候選若「共同祖先深度差 ≤ 3」且「已知寬度差 ≤ 15%（任一未知視為相容）」則歸為同群；群組分數 = 圖片數 × 平均面積（未知面積以群內中位數估）。取最高分群組，至少 2 張（只有 1 張時需寬或高 ≥ 600px 才採用）。
+  - `clusterCandidates(cands)`：依文件順序走訪，相鄰候選若「共同祖先深度差 ≤ 3」且「已知寬度差 ≤ 15%（任一未知視為相容）或共同祖先以下的結構相同（標籤＋去掉數字的 class）」則歸為同群（結構相同時允許寬度混雜，否則 720/760/1080 會被逐對比較拆開）；群組分數 = 圖片數 × 平均面積（未知面積以群內中位數估）。取最高分群組，至少 2 張（只有 1 張時需寬或高 ≥ 600px 才採用）。
   - 輸出依文件順序排列的 `PageImage[]`，去除重複網址。
 - **驗證**：`pnpm test`：`mixed-ads.html`（10 張漫畫圖＋側欄推薦小圖＋外連廣告橫幅＋頭像）只回傳 10 張漫畫圖且順序正確；寬度混雜 720/760/1080 的單一群組不被拆開。
 

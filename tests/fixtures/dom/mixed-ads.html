@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>測試漫畫 第 5 話 - 範例漫畫站</title>
+  </head>
+  <body class="chapter-page">
+    <header class="site-header">
+      <a href="/"><img class="site-logo" src="/static/brand.png" width="400" height="120" alt="站名" /></a>
+      <nav class="top-nav"><a href="/list">漫畫列表</a></nav>
+    </header>
+
+    <div class="layout">
+      <main id="chapter-content" class="reader-loading-area page-header-wrap">
+        <h1>測試漫畫 第 5 話</h1>
+
+        <div class="comic-page page-1"><img src="/pages/01.jpg" width="800" height="1150" alt="1" /></div>
+        <div class="comic-page page-2"><img src="/pages/02.jpg" width="800" height="1150" alt="2" /></div>
+        <div class="comic-page page-3">
+          <img src="/static/loading.gif" data-src="/pages/03.jpg" width="800" height="1150" alt="3" />
+        </div>
+
+        <!-- 夾在頁面之間、連往外站的廣告橫幅 -->
+        <div class="promo-slot">
+          <a href="https://click.adnetwork.example.net/c?id=9" target="_blank">
+            <img src="https://img.adnetwork.example.net/970x250.jpg" width="970" height="250" alt="" />
+          </a>
+        </div>
+
+        <div class="comic-page page-4"><img data-original="/pages/04.jpg" alt="4" /></div>
+        <div class="comic-page page-5"><img data-src="/pages/05.jpg" alt="5" /></div>
+        <div class="comic-page page-6">
+          <a href="/comic/123/5?p=7"><img src="/pages/06.jpg" width="800" height="1150" alt="6" /></a>
+        </div>
+        <div class="comic-page page-7">
+          <img srcset="/pages/07-400.jpg 400w, /pages/07.jpg 800w" width="800" height="1150" alt="7" />
+        </div>
+        <div class="comic-page page-8"><img src="https://cdn.example.com/pages/08.jpg" width="800" height="1150" alt="8" /></div>
+        <div class="comic-page page-9"><img src="/pages/09.jpg" width="800" height="1150" alt="9" /></div>
+        <div class="comic-page page-10"><img src="/pages/10.jpg" width="800" height="1150" alt="10" /></div>
+
+        <div class="chapter-nav">
+          <a href="/comic/123/4">上一話</a>
+          <a href="/comic/123/6">下一話</a>
+        </div>
+
+        <section class="recommend-list">
+          <h2>你可能也喜歡</h2>
+          <a href="/comic/456"><img src="/covers/456.jpg" width="320" height="440" alt="" /></a>
+          <a href="/comic/789"><img src="/covers/789.jpg" width="320" height="440" alt="" /></a>
+        </section>
+
+        <section id="comments">
+          <div class="item">
+            <img class="user-pic" src="/u/1.png" width="48" height="48" alt="" />
+            <img class="userAvatar" src="/u/2-large.png" width="320" height="400" alt="" />
+            <p>好看！</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="hot">
+          <a href="/comic/111"><img src="/thumbs/111.jpg" width="150" height="200" alt="" /></a>
+          <a href="/comic/222"><img src="/thumbs/222.jpg" width="150" height="200" alt="" /></a>
+          <a href="/comic/333"><img src="/thumbs/333.jpg" width="150" height="200" alt="" /></a>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <a href="/app"><img src="/static/app-download.jpg" width="1000" height="300" alt="" /></a>
+    </footer>
+  </body>
+</html>
