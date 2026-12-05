@@ -80,11 +80,11 @@
 - [x] **slice-4-2 排版設定** → `docs/slices/slice-4-2.md`
   - [x] 4-2-01 feat: 模式、方向與功能開關設定區
   - [x] 4-2-02 feat: 設定即時套用到閱讀器
-- [ ] **slice-4-3 網站工具** → `docs/slices/slice-4-3.md`
+- [x] **slice-4-3 網站工具** → `docs/slices/slice-4-3.md`
   - [x] 4-3-01 feat: 指給我看（視覺化點擊指定）
   - [x] 4-3-02 feat: 強制擷取本頁大圖
   - [x] 4-3-03 feat: Popup 偵測狀態提示
-  - [ ] 👤 4-3-H1 實機驗收 Popup 全部設定
+  - [x] 👤 4-3-H1 實機驗收 Popup 全部設定
 
 > 🚀 **里程碑 1：自用版**（完成 4-3-H1）
 > - 可用 `pnpm build` 後在 `chrome://extensions` 載入 `.output/chrome-mv3/` 自用。
