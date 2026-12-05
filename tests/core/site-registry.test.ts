@@ -4,12 +4,16 @@ import { originPattern, siteOriginOf } from '@/src/core/permissions'
 import {
   READER_SCRIPT_FILE,
   READER_SCRIPT_ID,
+  clearRule,
   forgetSite,
+  getRule,
   getSite,
   listRememberedSites,
   rememberSite,
+  saveRule,
   syncContentScripts,
 } from '@/src/core/site-registry'
+import type { SiteRule } from '@/src/core/types'
 
 const MANHUAREN = 'https://www.manhuaren.com'
 const OTHER = 'https://example.com'
@@ -52,6 +56,44 @@ describe('site-registry', () => {
   it('忘記不存在的網站不會建立紀錄', async () => {
     await forgetSite(OTHER)
     expect(await getSite(OTHER)).toBeUndefined()
+  })
+})
+
+describe('自訂規則', () => {
+  const RULE: SiteRule = { containerSelector: '#reader', imageSelector: ':scope > div.page-item img' }
+
+  beforeEach(() => {
+    fakeBrowser.reset()
+  })
+
+  it('未記住的網站也能存規則，且不會因此被記住', async () => {
+    await saveRule(OTHER, RULE)
+    expect(await getRule(OTHER)).toEqual(RULE)
+    expect(await getSite(OTHER)).toEqual({ remembered: false, rememberedAt: 0, rule: RULE })
+    expect(await listRememberedSites()).toEqual([])
+  })
+
+  it('記住、忘記網站都保留規則；清除規則保留記住狀態', async () => {
+    await rememberSite(MANHUAREN, 1000)
+    await saveRule(MANHUAREN, RULE)
+    await rememberSite(MANHUAREN, 2000)
+    expect(await getSite(MANHUAREN)).toEqual({ remembered: true, rememberedAt: 2000, rule: RULE })
+
+    await forgetSite(MANHUAREN)
+    expect(await getRule(MANHUAREN)).toEqual(RULE)
+
+    await clearRule(MANHUAREN)
+    expect(await getSite(MANHUAREN)).toEqual({ remembered: false, rememberedAt: 2000 })
+  })
+
+  it('新規則覆蓋舊規則；清除不存在的規則不會建立紀錄', async () => {
+    await saveRule(OTHER, RULE)
+    const next: SiteRule = { containerSelector: 'section.pages', imageSelector: ':scope > img' }
+    await saveRule(OTHER, next)
+    expect(await getRule(OTHER)).toEqual(next)
+
+    await clearRule(MANHUAREN)
+    expect(await getSite(MANHUAREN)).toBeUndefined()
   })
 })
 

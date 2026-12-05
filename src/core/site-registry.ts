@@ -1,9 +1,13 @@
 import { browser, type Browser } from 'wxt/browser'
 import { hasSitePermission, originPattern } from './permissions'
+import type { SiteRule } from './types'
 
 export interface SiteRecord {
   remembered: boolean
+  /** 記住網站的時間；只存了自訂規則、從未記住時為 0。 */
   rememberedAt: number
+  /** 「指給我看」產生的自訂規則。 */
+  rule?: SiteRule
 }
 
 export type SiteRecords = Record<string, SiteRecord>
@@ -32,13 +36,32 @@ export async function rememberSite(origin: string, now: number = Date.now()): Pr
   await writeSites(sites)
 }
 
-/** 保留紀錄（之後會存放自訂規則），只把 remembered 設為 false。 */
+/** 保留紀錄（含自訂規則），只把 remembered 設為 false。 */
 export async function forgetSite(origin: string): Promise<void> {
   const sites = await readSites()
   const site = sites[origin]
   if (!site) return
   sites[origin] = { ...site, remembered: false }
   await writeSites(sites)
+}
+
+/** 儲存網站的自訂規則；不影響是否記住該網站。 */
+export async function saveRule(origin: string, rule: SiteRule): Promise<void> {
+  const sites = await readSites()
+  sites[origin] = { remembered: false, rememberedAt: 0, ...sites[origin], rule }
+  await writeSites(sites)
+}
+
+export async function clearRule(origin: string): Promise<void> {
+  const sites = await readSites()
+  const site = sites[origin]
+  if (!site?.rule) return
+  delete site.rule
+  await writeSites(sites)
+}
+
+export async function getRule(origin: string): Promise<SiteRule | undefined> {
+  return (await getSite(origin))?.rule
 }
 
 export async function listRememberedSites(): Promise<string[]> {

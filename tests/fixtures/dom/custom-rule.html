@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>自訂規則漫畫 第 8 話 | 範例漫畫站</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/"><img class="site-logo" src="/static/brand.png" width="400" height="120" alt="站名" /></a>
+    </header>
+
+    <div class="layout">
+      <!-- 1. 有穩定 id 的容器；頁面外框有穩定 class，部分包在連結內 -->
+      <main id="reader">
+        <div class="page-item page-1"><img src="/a/01.jpg" width="800" height="1150" alt="1" /></div>
+        <div class="page-item page-2"><img class="lazyload" data-src="/a/02.jpg" src="/static/loading.gif" alt="2" /></div>
+        <div class="promo-slot">
+          <a href="https://ads.example.net/c"><img src="https://ads.example.net/970x250.jpg" width="970" height="250" alt="" /></a>
+        </div>
+        <div class="page-item css-1x9f2ab"><a href="?p=4"><img src="/a/03.jpg" width="800" height="1150" alt="3" /></a></div>
+        <div class="page-item page-4"><img data-original="/a/04.jpg" alt="4" /></div>
+        <div class="page-item page-5"><img srcset="/a/05-400.jpg 400w, /a/05.jpg 800w" alt="5" /></div>
+        <div class="page-item page-6"><img src="/a/06.jpg" width="800" height="1150" alt="6" /></div>
+        <div class="chapter-nav">
+          <a href="/comic/9/7">上一話</a>
+          <a href="/comic/9/9">下一話</a>
+        </div>
+      </main>
+
+      <!-- 側欄的圖片結構與漫畫頁相同，但在容器之外 -->
+      <aside class="sidebar">
+        <div class="page-item"><img src="/side/hot-1.jpg" width="320" height="440" alt="" /></div>
+        <div class="page-item"><img src="/side/hot-2.jpg" width="320" height="440" alt="" /></div>
+        <div><img src="/side/hot-3.jpg" width="320" height="440" alt="" /></div>
+      </aside>
+    </div>
+
+    <!-- 2. 沒有 id、頁面外框也沒有 class：要求相同的標籤路徑 -->
+    <section class="chapter-body">
+      <div><img src="/b/01.jpg" alt="1" /></div>
+      <div><img src="/b/02.jpg" alt="2" /></div>
+      <div><a href="https://ads.example.net/c"><img src="https://ads.example.net/b.jpg" alt="" /></a></div>
+      <div><img src="/b/03.jpg" alt="3" /></div>
+      <p><img src="/b/emoji.png" width="24" height="24" alt="" /></p>
+      <div><img src="/b/04.jpg" alt="4" /></div>
+    </section>
+    <section class="comment-list">
+      <div><img src="/avatar/1.png" alt="" /></div>
+      <div><img src="/avatar/2.png" alt="" /></div>
+    </section>
+
+    <!-- 3. id 是雜湊（含數字）、class 不唯一：往上加上父層 -->
+    <div class="viewer-wrap">
+      <div id="v-8f3e2a1c" class="viewer">
+        <figure><img src="/c/01.jpg" alt="1" /></figure>
+        <figure><img src="/c/02.jpg" alt="2" /></figure>
+        <figure><img src="/c/03.jpg" alt="3" /></figure>
+      </div>
+    </div>
+    <div class="related">
+      <div class="viewer">
+        <figure><img src="/c/related-1.jpg" alt="" /></figure>
+        <figure><img src="/c/related-2.jpg" alt="" /></figure>
+      </div>
+    </div>
+
+    <!-- 4. 只有一張圖 -->
+    <footer class="site-footer"><span><img src="/static/qrcode.png" alt="" /></span></footer>
+  </body>
+</html>

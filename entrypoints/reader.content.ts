@@ -1,5 +1,7 @@
 import { onMessage, type StatusResponse } from '@/src/core/messages'
+import { customRuleAdapter } from '@/src/adapters/custom-rule'
 import { resolveDetector, runDetection, type Detection } from '@/src/adapters/registry'
+import { getRule } from '@/src/core/site-registry'
 
 declare global {
   interface Window {
@@ -23,7 +25,14 @@ export default defineContentScript({
     console.info(`[ComicFlow] reader injected via ${source}`)
 
     const url = new URL(location.href)
-    const detection = runDetection(resolveDetector(url), document, url)
+    const detection = getRule(url.origin)
+      .catch((error: unknown) => {
+        console.warn('[ComicFlow] 讀取自訂規則失敗', error)
+        return undefined
+      })
+      .then((rule) =>
+        runDetection(resolveDetector(url, rule && customRuleAdapter(rule)), document, url),
+      )
     detection.then(
       ({ result, adapter }) => console.info('[ComicFlow] detect', adapter.id, result),
       (error: unknown) => console.error('[ComicFlow] detect failed', error),

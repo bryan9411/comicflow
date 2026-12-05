@@ -30,3 +30,12 @@ export type ReaderMode = 'strip' | 'single' | 'spread'
 
 /** 日漫右開 (RTL)／左開 (LTR)。 */
 export type Direction = 'rtl' | 'ltr'
+
+/**
+ * 使用者以「指給我看」建立的網站規則：在 `containerSelector` 的每個容器中，
+ * 以 `imageSelector`（相對於容器，可用 `:scope`）取出漫畫頁圖片。
+ */
+export interface SiteRule {
+  containerSelector: string
+  imageSelector: string
+}
