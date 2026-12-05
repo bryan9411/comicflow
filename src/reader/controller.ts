@@ -8,6 +8,7 @@
  *
  * 翻頁與捲動快捷鍵經 `navigate()` 執行（對應表見 navigation.ts）；
  * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend`，並提示「已是本話最後一頁」。
+ * Alt＋滾輪局部放大見 zoom.ts；翻頁、重建版面、套用設定時還原為 1 倍。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
@@ -26,6 +27,7 @@ import { createStripLayout } from './layouts/strip'
 import type { Layout } from './layouts/types'
 import { mountReader } from './mount'
 import { CHAPTER_END_EVENT, isLastPage, scrollDelta, type NavAction } from './navigation'
+import { createZoom } from './zoom'
 
 /** 「已是本話最後一頁」提示停留與淡出的時間（ms），與其他頂部提示一致。 */
 export const CHAPTER_END_HINT_DURATION = 2000
@@ -62,6 +64,7 @@ export interface ControllerOptions {
   loadSettings?: () => Promise<Settings>
   subscribeSettings?: (cb: (settings: Settings) => void) => () => void
   createLayout?: (mode: ReaderMode, viewport: HTMLElement) => Layout
+  zoom?: typeof createZoom
 }
 
 /** 依閱讀模式建立版面。 */
@@ -104,6 +107,7 @@ export function createController(
     loadSettings = loadStoredSettings,
     subscribeSettings = subscribeStoredSettings,
     createLayout = createLayoutFor,
+    zoom: createZoomFor = createZoom,
   }: ControllerOptions = {},
 ): ReaderController {
   interface Session {
@@ -140,6 +144,7 @@ export function createController(
         case 'images': {
           // 先同步蓋上深色外框，設定讀到後才渲染頁面，避免閱讀寬度先錯再跳
           const reader = mount(result.chapter, doc)
+          const zoom = createZoomFor(reader.viewport)
           const { pages } = result.chapter
           /** 目前套用中的設定；版面建立前收到的變更先記在這裡。 */
           let applied: Settings | null = null
@@ -190,6 +195,8 @@ export function createController(
             }
 
             if (visible.length === 0) return true // 雙頁並排配對完成前
+            // 翻頁還原為 1 倍（條漫的 goTo 要量未變形的頁面位置）
+            zoom.reset()
             if (action === 'next') {
               if (!last) {
                 // 條漫的 next() 是捲動一屏；快捷鍵要捲到下一頁頂端
@@ -208,6 +215,7 @@ export function createController(
           }
 
           function build(settings: Settings, page: number): void {
+            zoom.reset()
             current.layout?.destroy()
             current.layout = createLayout(settings.mode, reader.viewport)
             current.layout.render(pages, settings)
@@ -218,6 +226,7 @@ export function createController(
             const previous = applied
             applied = settings
             if (!current.layout || !previous) return
+            zoom.reset()
             if (previous.mode !== settings.mode) {
               build(settings, current.layout.currentPage()[0] ?? 0)
             } else current.layout.update(settings)
@@ -241,6 +250,7 @@ export function createController(
             end() {
               hideHint()
               unsubscribe()
+              zoom.destroy()
               current.layout?.destroy()
               current.layout = null
               reader.destroy()

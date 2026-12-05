@@ -161,6 +161,22 @@
   object-fit: contain;
 }
 
+/*
+ * Alt＋滾輪局部放大（zoom.ts）：變形套在版面根元素的子元素上，根元素裁掉溢出，
+ * 放大後的內容不撐大捲動範圍（條漫的長條也是），只在閱讀欄內放大。
+ */
+.cf-viewport[data-cf-zoomed] {
+  cursor: grab;
+}
+
+.cf-viewport[data-cf-zoomed] > :not(.cf-hint) {
+  overflow: clip;
+}
+
+.cf-viewport[data-cf-panning] {
+  cursor: grabbing;
+}
+
 /* 進入時的頂部提示條：只做透明度過渡，不動幾何尺寸 */
 .cf-hint {
   position: fixed;

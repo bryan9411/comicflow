@@ -278,3 +278,53 @@ describe('設定變更', () => {
     expect(createLayout).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('局部放大', () => {
+  async function setup() {
+    const { mount } = fakeMount()
+    const sub = fakeSubscription()
+    const zoom = { state: { scale: 2, x: 0, y: 0 }, reset: vi.fn(), destroy: vi.fn() }
+    const createZoom = vi.fn(() => zoom)
+    const { layout, createLayout, loadSettings } = layoutOptions()
+    vi.mocked(layout.currentPage).mockReturnValue([0, 1])
+    const c = createController(
+      { kind: 'images', chapter: { ...CHAPTER, pages: [...CHAPTER.pages, ...CHAPTER.pages] } },
+      { mount, createLayout, loadSettings, zoom: createZoom, ...sub },
+    )
+    c.enter()
+    await flush()
+    zoom.reset.mockClear()
+    return { c, sub, zoom, createZoom, layout }
+  }
+
+  it('進入時在閱讀器容器上建立，退出時移除', async () => {
+    const { c, zoom, createZoom } = await setup()
+    expect(createZoom).toHaveBeenCalledWith(viewport)
+    c.exit()
+    expect(zoom.destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('翻頁前還原為 1 倍；捲動快捷鍵不還原', async () => {
+    const { c, zoom, layout } = await setup()
+    Object.defineProperty(viewport, 'clientHeight', { value: 800, configurable: true })
+    viewport.scrollBy = vi.fn()
+    c.navigate('scrollDown')
+    expect(viewport.scrollBy).toHaveBeenCalled()
+    expect(zoom.reset).not.toHaveBeenCalled()
+    Reflect.deleteProperty(viewport, 'clientHeight')
+    Reflect.deleteProperty(viewport, 'scrollBy')
+    c.navigate('prev')
+    expect(zoom.reset).toHaveBeenCalledTimes(1)
+    expect(zoom.reset.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(layout.goTo).mock.invocationCallOrder[0] ?? Infinity,
+    )
+  })
+
+  it('套用設定與切換模式時還原為 1 倍', async () => {
+    const { sub, zoom } = await setup()
+    sub.emit({ ...DEFAULT_SETTINGS, stripWidth: 1000 })
+    expect(zoom.reset).toHaveBeenCalledTimes(1)
+    sub.emit({ ...DEFAULT_SETTINGS, mode: 'single' })
+    expect(zoom.reset).toHaveBeenCalledTimes(3)
+  })
+})
