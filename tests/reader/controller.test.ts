@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData, DetectResult } from '@/src/core/types'
-import { createController, type ControllerOptions } from '@/src/reader/controller'
+import { createController, createLayoutFor, type ControllerOptions } from '@/src/reader/controller'
 import type { DegradeOptions } from '@/src/reader/degrade'
 import type { Layout } from '@/src/reader/layouts/types'
 import type { ReaderHandle } from '@/src/reader/mount'
@@ -41,6 +41,17 @@ function layoutOptions(settings: Promise<Settings> = Promise.resolve(DEFAULT_SET
   const layout = fakeLayout()
   const createLayout = vi.fn<NonNullable<ControllerOptions['createLayout']>>(() => layout)
   return { layout, createLayout, loadSettings: () => settings }
+}
+
+/** 可手動觸發的設定訂閱。 */
+function fakeSubscription() {
+  let listener: ((settings: Settings) => void) | null = null
+  const unsubscribe = vi.fn(() => (listener = null))
+  const subscribeSettings = vi.fn((cb: (settings: Settings) => void) => {
+    listener = cb
+    return unsubscribe
+  })
+  return { subscribeSettings, unsubscribe, emit: (s: Settings) => listener?.(s) }
 }
 
 /** 等待讀取設定的 promise 鏈完成。 */
@@ -174,5 +185,95 @@ describe('Canvas 站', () => {
     expect(exit).toHaveBeenCalledTimes(1)
     expect(c.active).toBe(false)
     expect(c.degraded).toBe(false)
+  })
+})
+
+describe('createLayoutFor', () => {
+  it('依模式建立對應的版面', () => {
+    // jsdom 沒有 IntersectionObserver（條漫模式用）
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const el = document.createElement('div')
+    el.scrollTo = vi.fn()
+    for (const [mode, cls] of [
+      ['strip', 'cf-strip'],
+      ['single', 'cf-single'],
+    ] as const) {
+      const layout = createLayoutFor(mode, el)
+      layout.render(CHAPTER.pages, { ...DEFAULT_SETTINGS, mode })
+      expect(el.firstElementChild?.className).toBe(cls)
+      layout.destroy()
+    }
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('設定變更', () => {
+  function setup(initial: Settings = DEFAULT_SETTINGS) {
+    const { mount } = fakeMount()
+    const sub = fakeSubscription()
+    const layouts: Layout[] = []
+    const createLayout = vi.fn<NonNullable<ControllerOptions['createLayout']>>(() => {
+      const layout = fakeLayout()
+      layouts.push(layout)
+      return layout
+    })
+    const c = createController(
+      { kind: 'images', chapter: CHAPTER },
+      { mount, createLayout, loadSettings: () => Promise.resolve(initial), ...sub },
+    )
+    return { c, sub, layouts, createLayout }
+  }
+
+  it('切換閱讀模式時重建版面並跳回目前頁', async () => {
+    const { c, sub, layouts, createLayout } = setup()
+    c.enter()
+    await flush()
+    vi.mocked(layouts[0]!.currentPage).mockReturnValue([7])
+
+    const single: Settings = { ...DEFAULT_SETTINGS, mode: 'single' }
+    sub.emit(single)
+    expect(layouts[0]!.destroy).toHaveBeenCalledTimes(1)
+    expect(createLayout).toHaveBeenLastCalledWith('single', viewport)
+    expect(layouts[1]!.render).toHaveBeenCalledWith(CHAPTER.pages, single)
+    expect(layouts[1]!.goTo).toHaveBeenCalledWith(7)
+    expect(c.layout).toBe(layouts[1])
+  })
+
+  it('模式不變時只套用設定，不重建版面', async () => {
+    const { c, sub, layouts, createLayout } = setup()
+    c.enter()
+    await flush()
+    const wider: Settings = { ...DEFAULT_SETTINGS, stripWidth: 1000 }
+    sub.emit(wider)
+    expect(createLayout).toHaveBeenCalledTimes(1)
+    expect(layouts[0]!.update).toHaveBeenCalledWith(wider)
+  })
+
+  it('讀取設定期間收到的變更優先於讀到的舊設定', async () => {
+    const { c, sub, layouts, createLayout } = setup()
+    c.enter()
+    const single: Settings = { ...DEFAULT_SETTINGS, mode: 'single' }
+    sub.emit(single)
+    await flush()
+    expect(createLayout).toHaveBeenCalledTimes(1)
+    expect(createLayout).toHaveBeenCalledWith('single', viewport)
+    expect(layouts[0]!.render).toHaveBeenCalledWith(CHAPTER.pages, single)
+    expect(layouts[0]!.goTo).not.toHaveBeenCalled()
+  })
+
+  it('退出時取消訂閱，之後的變更不再處理', async () => {
+    const { c, sub, createLayout } = setup()
+    c.enter()
+    await flush()
+    c.exit()
+    expect(sub.unsubscribe).toHaveBeenCalledTimes(1)
+    sub.emit({ ...DEFAULT_SETTINGS, mode: 'single' })
+    expect(createLayout).toHaveBeenCalledTimes(1)
   })
 })

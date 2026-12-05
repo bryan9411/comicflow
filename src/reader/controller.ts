@@ -2,17 +2,22 @@
  * 閱讀器控制器：持有偵測結果與「是否在純淨沉浸模式中」。
  *
  * 偵測到圖片時掛上閱讀器覆蓋層，讀到設定後依閱讀模式建立版面並渲染頁面；
+ * 沉浸期間訂閱設定變更：切換閱讀模式時重建版面並保留目前頁碼，其他設定直接套用。
  * 偵測到 Canvas 站時改走降級模式（不掛覆蓋層）。
  * 退出時只卸下（還原原站），保留偵測結果；再次進入直接重來，不重新偵測。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
-import { loadSettings as loadStoredSettings } from '@/src/core/settings-store'
+import {
+  loadSettings as loadStoredSettings,
+  subscribeSettings as subscribeStoredSettings,
+} from '@/src/core/settings-store'
 import type { DetectResult, ReaderMode } from '@/src/core/types'
 import { readerCanvases } from '@/src/engine/canvas-detect'
 import { enterDegraded } from './degrade'
 import type { Keyboard } from './keyboard'
+import { createSingleLayout } from './layouts/single'
 import { createStripLayout } from './layouts/strip'
 import type { Layout } from './layouts/types'
 import { mountReader } from './mount'
@@ -37,12 +42,19 @@ export interface ControllerOptions {
   mount?: typeof mountReader
   degrade?: typeof enterDegraded
   loadSettings?: () => Promise<Settings>
+  subscribeSettings?: (cb: (settings: Settings) => void) => () => void
   createLayout?: (mode: ReaderMode, viewport: HTMLElement) => Layout
 }
 
-/** 依閱讀模式建立版面。單頁模式與雙頁並排在 slice-3-3 加入，在那之前都用條漫模式。 */
-export function createLayoutFor(_mode: ReaderMode, viewport: HTMLElement): Layout {
-  return createStripLayout(viewport)
+/** 依閱讀模式建立版面。雙頁並排在 3-3-03 加入，在那之前先用條漫模式。 */
+export function createLayoutFor(mode: ReaderMode, viewport: HTMLElement): Layout {
+  switch (mode) {
+    case 'single':
+      return createSingleLayout(viewport)
+    case 'strip':
+    case 'spread':
+      return createStripLayout(viewport)
+  }
 }
 
 async function settingsOrDefault(load: () => Promise<Settings>): Promise<Settings> {
@@ -62,6 +74,7 @@ export function createController(
     mount = mountReader,
     degrade = enterDegraded,
     loadSettings = loadStoredSettings,
+    subscribeSettings = subscribeStoredSettings,
     createLayout = createLayoutFor,
   }: ControllerOptions = {},
 ): ReaderController {
@@ -91,10 +104,39 @@ export function createController(
         case 'images': {
           // 先同步蓋上深色外框，設定讀到後才渲染頁面，避免閱讀寬度先錯再跳
           const reader = mount(result.chapter, doc)
+          const { pages } = result.chapter
+          /** 目前套用中的設定；版面建立前收到的變更先記在這裡。 */
+          let applied: Settings | null = null
+
+          function build(settings: Settings, page: number): void {
+            current.layout?.destroy()
+            current.layout = createLayout(settings.mode, reader.viewport)
+            current.layout.render(pages, settings)
+            if (page > 0) current.layout.goTo(page)
+          }
+
+          function apply(settings: Settings): void {
+            const previous = applied
+            applied = settings
+            if (!current.layout || !previous) return
+            if (previous.mode !== settings.mode) {
+              build(settings, current.layout.currentPage()[0] ?? 0)
+            } else current.layout.update(settings)
+          }
+
+          const unsubscribe = subscribeSettings((settings) => {
+            if (session !== current) return
+            try {
+              apply(settings)
+            } catch (error) {
+              console.error('[ComicFlow] 套用設定失敗', error)
+            }
+          })
           const current: Session = {
             degraded: false,
             layout: null,
             end() {
+              unsubscribe()
               current.layout?.destroy()
               current.layout = null
               reader.destroy()
@@ -102,10 +144,11 @@ export function createController(
           }
           session = current
           void settingsOrDefault(loadSettings)
-            .then((settings) => {
+            .then((loaded) => {
               if (session !== current) return // 設定讀到前已退出
-              current.layout = createLayout(settings.mode, reader.viewport)
-              current.layout.render(result.chapter.pages, settings)
+              // 讀取期間若已收到變更，以較新的變更為準
+              applied ??= loaded
+              build(applied, 0)
             })
             .catch((error: unknown) => console.error('[ComicFlow] 版面渲染失敗', error))
           return { ok: true }

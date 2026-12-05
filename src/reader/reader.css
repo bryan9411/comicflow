@@ -83,6 +83,31 @@
   margin: 0;
 }
 
+/*
+ * 單頁模式：舞台撐滿視窗，目前頁等比縮放到完整放進視窗（含放大低解析度圖片），不出現捲軸。
+ * 前後頁以 hidden 保留在 DOM 中背景載入。
+ */
+.cf-single {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.cf-single-page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.cf-single-page[hidden] {
+  display: none;
+}
+
 /* 進入時的頂部提示條：只做透明度過渡，不動幾何尺寸 */
 .cf-hint {
   position: fixed;
