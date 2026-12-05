@@ -3,3 +3,10 @@ docs/PROMPT.md
 
 # codegraph
 /.codegraph/
+
+# 依賴與建置產物
+node_modules
+.output
+.wxt
+*.zip
+.DS_Store

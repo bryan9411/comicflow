@@ -23,7 +23,7 @@
 ## slice-1 技術驗證與專案骨架
 
 - [ ] **slice-1-1 專案骨架** → `docs/slices/slice-1-1.md`
-  - [ ] 1-1-01 chore: 建立 WXT + TypeScript 專案骨架
+  - [x] 1-1-01 chore: 建立 WXT + TypeScript 專案骨架
   - [ ] 1-1-02 chore: 加入 ESLint、Prettier、Vitest 與檢查指令
 - [ ] **slice-1-2 技術驗證原型** → `docs/slices/slice-1-2.md`
   - [ ] 👤 1-2-H1 提供漫畫人測試網址
