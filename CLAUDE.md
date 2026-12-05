@@ -16,12 +16,28 @@ Chrome 線上漫畫純淨閱讀擴充套件（Manifest V3）：點擊授權後�
 ## 「請繼續實作」流程
 
 1. 用 `grep -n -m1 -E '^  - \[ \]' docs/STATUS.md` 找第一個未勾選的項目，不要整份讀 STATUS.md。從編號推得切片文件：`X-Y-NN` → `docs/slices/slice-X-Y.md`；`X-0-NN` → `docs/slices/slice-X.md`。
-2. 如果是 👤 人工項目：不要實作，說明需要使用者做什麼、完成後要提供什麼，然後停下。
+2. 如果是 👤 人工項目：依「自己測試，不交給使用者」由 Claude 自己完成（實機測試、找測試網址、收集 Console／Network 結果），完成後照步驟 6、7 勾選與回報。只有真的做不到時才停下，說明為什麼做不到、需要使用者做什麼、完成後要提供什麼。
 3. 只讀那一支切片文件與它「必讀」列出的資料，不讀其他切片文件。需要了解既有程式碼時先用 CodeGraph 查詢（見「節省讀取量」），查不到再讀原始碼。
 4. 只實作這一個 Commit。檔案數超過上限（8 支）時先停下，提出拆成 `a`、`b`、`c` 的方案（例如 `2-3-01a`、`2-3-01b`），使用者同意後更新 STATUS.md 與切片文件再繼續。切片文件標示「UI：是」時，先啟用 frontend-design skill。
-5. 執行切片文件的「驗證」，以及專案的 `pnpm lint`、`pnpm typecheck`、`pnpm test`（1-1-02 完成後可用）。
+5. 執行切片文件的「驗證」，以及專案的 `pnpm lint`、`pnpm typecheck`、`pnpm test`（1-1-02 完成後可用）。驗證寫著「手動」「實機」的部分也由 Claude 自己在 Chrome 中執行（見「自己測試，不交給使用者」）。
 6. 在 STATUS.md 勾選這個 Commit；子切片的最後一個 Commit 也勾選子切片。只讀該行附近（步驟 1 的行號搭配 offset／limit）再修改，和程式碼放在同一個 commit。
-7. 停下回報：變更檔案（分「計入」「不計入」）、驗證結果（無法自動驗證的要明確說明，例如需要在 Chrome 實機操作）、建議的 commit 訊息。等使用者同意才 commit，不要 push。
+7. 停下回報：變更檔案（分「計入」「不計入」）、驗證結果（含 Claude 自己做的實機測試；真的做不到的要明確說明原因與哪些部分沒測到）、建議的 commit 訊息。等使用者同意才 commit，不要 push。
+
+## 自己測試，不交給使用者
+
+需要人工測試的部分（👤 項目、切片文件中的手動或實機驗證）一律由 Claude 自己測試，一次做到完整，不要交給使用者。只有真的做不到、必須使用者本人時才通知使用者，並說明原因。
+
+- **擴充套件實機測試**：用 CDP 啟動獨立的 Chrome（`--remote-debugging-pipe --enable-unsafe-extension-debugging`、暫存 `--user-data-dir`、`--headless=new`，`--user-agent` 改成一般 Chrome，否則網站可能回不同內容），不影響使用者平常的 Chrome。
+  - `Extensions.loadUnpacked` 載入 `.output/chrome-mv3/`。
+  - `Extensions.triggerAction`（`targetId` 要用 `type: 'tab'` 的 target）模擬點擊工具列圖示，會開啟 Popup 並給予 activeTab。
+  - 頁面、Popup、Service Worker 各自 `Target.attachToTarget({ flatten: true })` 後 `Runtime.enable` 收集 Console；`Network.enable` 看快取命中（`fromDiskCache`、`fromPrefetchCache`）。
+  - 內容腳本的指令在 `auxData.type === 'isolated'` 的執行環境中用 `Runtime.evaluate` 執行；點擊 Popup 元素時加 `userGesture: true`。
+  - 測試腳本放在暫存資料夾，不加入專案（Playwright 在 6-1-01 才導入）。
+- **網頁本身的觀察**（不需要擴充套件時）：可用 Claude in Chrome 在使用者的 Chrome 中操作。
+- **已知做不到、需要使用者的情況**：
+  - Chrome 的權限對話框（`permissions.request`）在無頭模式無法回應。先用暫存的測試版 manifest（預先加上該網站的 `host_permissions`）驗證後續流程，並在回報中說明對話框本身沒有實測。
+  - 需要使用者本人的帳號、登入、付款、上架後台，或只有使用者能做的決定。
+- 回報時寫清楚：用什麼方式測、測了哪些情境、哪些沒測到與原因。
 
 ## 節省讀取量
 
