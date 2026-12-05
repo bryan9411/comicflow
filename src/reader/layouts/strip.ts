@@ -4,6 +4,9 @@
  * 目前頁 = 跨過視窗中央水平線的那一頁，以 IntersectionObserver 追蹤；
  * 捲到最頂或最底時直接視為第一頁或最後一頁（太短的頁面可能永遠碰不到中線）。
  *
+ * `next()`／`prev()` 以視窗頂端為準找頁面交界，而不是從目前頁加減一：
+ * 目前頁的頂端還在視窗內時，「下一頁」先把它對齊到頂端，不會跳過還沒看到的下半部。
+ *
  * 「統一圖片寬度與無縫拼接」開啟時 `.cf-strip[data-unify]`：每頁撐滿閱讀寬度、頁間零間距；
  * 關閉時每頁以原始寬度（`--cf-natural-width`）顯示、不超過閱讀寬度，頁間 8px。
  */
@@ -12,8 +15,8 @@ import type { Settings } from '@/src/core/settings-schema'
 import type { PageImage } from '@/src/core/types'
 import { PAGE_CHANGE_EVENT, type Layout, type PageChangeDetail } from './types'
 
-/** `next()`／`prev()` 每次捲動的視窗高度比例，保留一點上一屏的內容幫助銜接。 */
-export const STRIP_STEP_RATIO = 0.85
+/** 判斷頁面頂端是否已在視窗頂端上方／下方的容許誤差（px），吸收小數點捲動位置。 */
+const BOUNDARY_EPSILON = 1
 
 /** 統一寬度提示條停留的時間與淡出時間（ms），淡出與 CSS 的 `hud-fade` 一致。 */
 export const UNIFY_HINT_DURATION = 2000
@@ -105,8 +108,17 @@ function renderUnifyHint(doc: Document, stripWidth: number): HTMLElement {
   return hint
 }
 
-function prefersReducedMotion(doc: Document): boolean {
-  return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+/**
+ * 從視窗頂端（`scrollTop`）往下或往上找最近的頁面交界，回傳該頁索引；沒有時回傳 -1。
+ * `tops` 為各頁頂端在捲動內容中的位置，依頁序遞增。
+ */
+export function boundaryPage(
+  tops: readonly number[],
+  scrollTop: number,
+  direction: 1 | -1,
+): number {
+  if (direction > 0) return tops.findIndex((top) => top > scrollTop + BOUNDARY_EPSILON)
+  return tops.findLastIndex((top) => top < scrollTop - BOUNDARY_EPSILON)
 }
 
 export function createStripLayout(viewport: HTMLElement): Layout {
@@ -184,16 +196,22 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     strip.toggleAttribute('data-unify', settings.unifyWidth)
   }
 
-  function scrollStep(direction: 1 | -1): void {
-    viewport.scrollBy({
-      top: direction * Math.round(viewport.clientHeight * STRIP_STEP_RATIO),
-      behavior: prefersReducedMotion(doc) ? 'auto' : 'smooth',
-    })
+  /** 頁面頂端在捲動內容中的位置（放大時要先還原，量到的才是未變形的位置）。 */
+  function pageTop(el: HTMLElement): number {
+    return (
+      el.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
+    )
+  }
+
+  function goToBoundary(direction: 1 | -1): void {
+    const target = boundaryPage(pageEls.map(pageTop), viewport.scrollTop, direction)
+    if (target >= 0) layout.goTo(target)
+    else if (direction < 0) layout.goTo(0)
   }
 
   viewport.addEventListener('scroll', resolve, { passive: true })
 
-  return {
+  const layout: Layout = {
     render(pages, nextSettings) {
       teardown()
       settings = nextSettings
@@ -226,18 +244,14 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     goTo(index) {
       if (pageEls.length === 0) return
       const target = Math.min(Math.max(Math.trunc(index), 0), pageEls.length - 1)
-      const top =
-        pageEls[target]!.getBoundingClientRect().top -
-        viewport.getBoundingClientRect().top +
-        viewport.scrollTop
-      viewport.scrollTo({ top, behavior: 'auto' })
+      viewport.scrollTo({ top: pageTop(pageEls[target]!), behavior: 'auto' })
       setCurrent(target)
     },
     next() {
-      scrollStep(1)
+      goToBoundary(1)
     },
     prev() {
-      scrollStep(-1)
+      goToBoundary(-1)
     },
     currentPage() {
       return current < 0 ? [] : [current]
@@ -248,4 +262,5 @@ export function createStripLayout(viewport: HTMLElement): Layout {
       current = -1
     },
   }
+  return layout
 }

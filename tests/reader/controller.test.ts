@@ -376,12 +376,12 @@ describe('底部 HUD', () => {
     const { c, hud, layout } = await setup()
     c.navigate('next')
     expect(hud.reveal).toHaveBeenCalledTimes(1)
-    expect(layout.goTo).toHaveBeenCalledWith(1)
+    expect(layout.next).toHaveBeenCalledTimes(1)
   })
 
   it('HUD 的翻頁按鈕走同一套翻頁邏輯', async () => {
     const { createHud, layout } = await setup()
     createHud.mock.calls[0]![3].onNavigate('next')
-    expect(layout.goTo).toHaveBeenCalledWith(1)
+    expect(layout.next).toHaveBeenCalledTimes(1)
   })
 })

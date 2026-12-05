@@ -202,22 +202,18 @@ export function createController(
             }
 
             if (visible.length === 0) return true // 雙頁並排配對完成前
-            // 翻頁還原為 1 倍（條漫的 goTo 要量未變形的頁面位置）
+            // 翻頁還原為 1 倍（條漫的 next／prev 要量未變形的頁面位置）
             zoom.reset()
             if (action === 'next') {
-              if (!last) {
-                // 條漫的 next() 是捲動一屏；快捷鍵要捲到下一頁頂端
-                if (applied.mode === 'strip') layout.goTo(Math.max(...visible) + 1)
-                else layout.next()
-              } else if (applied.mode === 'strip' && !atBottom(viewport)) {
+              if (!last) layout.next()
+              else if (applied.mode === 'strip' && !atBottom(viewport)) {
                 // 最後一頁比視窗高：先捲到底，再按一次才算讀完
                 viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'auto' })
               } else if (!repeat) chapterEnd()
               return true
             }
             hideHint()
-            if (applied.mode === 'strip') layout.goTo(Math.min(...visible) - 1)
-            else layout.prev()
+            layout.prev()
             return true
           }
 

@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { PageImage } from '@/src/core/types'
 import {
+  boundaryPage,
   createStripLayout,
   resolveCenterPage,
-  STRIP_STEP_RATIO,
   UNIFY_HINT_DURATION,
   UNIFY_HINT_FADE,
 } from '@/src/reader/layouts/strip'
@@ -146,27 +146,72 @@ describe('createStripLayout', () => {
     expect(layout.currentPage()).toEqual([2])
   })
 
-  it('next／prev 平滑捲動 0.85 個視窗高', () => {
-    renderWith()
-    const scrollBy = vi.fn()
-    viewport.scrollBy = scrollBy as typeof viewport.scrollBy
-    setScrollMetrics(0, 5000, 1000)
-    layout.next()
-    layout.prev()
-    expect(STRIP_STEP_RATIO).toBe(0.85)
-    expect(scrollBy.mock.calls).toEqual([
-      [{ top: 850, behavior: 'smooth' }],
-      [{ top: -850, behavior: 'smooth' }],
-    ])
+  describe('boundaryPage：以視窗頂端找頁面交界', () => {
+    const tops = [0, 1000, 2000, 3000]
+
+    it('下一頁：頂端在視窗頂端下方的第一頁（目前頁頂端還在視窗內時先對齊它）', () => {
+      expect(boundaryPage(tops, 0, 1)).toBe(1)
+      expect(boundaryPage(tops, 800, 1)).toBe(1)
+      expect(boundaryPage(tops, 1000, 1)).toBe(2)
+      expect(boundaryPage(tops, 1500, 1)).toBe(2)
+    })
+
+    it('上一頁：頂端在視窗頂端上方的最後一頁（在頁中間時回到該頁頂端）', () => {
+      expect(boundaryPage(tops, 2000, -1)).toBe(1)
+      expect(boundaryPage(tops, 1500, -1)).toBe(1)
+      expect(boundaryPage(tops, 800, -1)).toBe(0)
+    })
+
+    it('容許 1px 誤差；找不到時回傳 -1', () => {
+      expect(boundaryPage(tops, 999.5, 1)).toBe(2)
+      expect(boundaryPage(tops, 1000.5, -1)).toBe(0)
+      expect(boundaryPage(tops, 3000, 1)).toBe(-1)
+      expect(boundaryPage(tops, 0, -1)).toBe(-1)
+      expect(boundaryPage([], 0, 1)).toBe(-1)
+    })
   })
 
-  it('偏好減少動態時 next 直接跳', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  it('next／prev 捲到頁面交界：不跳過目前頁還沒看到的部分', () => {
     renderWith()
-    const scrollBy = vi.fn()
-    viewport.scrollBy = scrollBy as typeof viewport.scrollBy
+    const scrollTo = vi.fn()
+    viewport.scrollTo = scrollTo as typeof viewport.scrollTo
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect)
+    const pages = [...viewport.querySelectorAll<HTMLElement>('.cf-page')]
+    // 視窗頂端在 800：第 1 頁頂端（1000）還在視窗內
+    setScrollMetrics(800)
+    pages.forEach((el, i) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top: i * 1000 - 800 } as DOMRect),
+    )
+
     layout.next()
-    expect(scrollBy).toHaveBeenCalledWith({ top: 850, behavior: 'auto' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'auto' })
+    expect(layout.currentPage()).toEqual([1])
+
+    layout.prev()
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+    expect(layout.currentPage()).toEqual([0])
+  })
+
+  it('已在第一頁頂端時 prev 停在第一頁，最後一頁之後 next 不動', () => {
+    renderWith()
+    const scrollTo = vi.fn()
+    viewport.scrollTo = scrollTo as typeof viewport.scrollTo
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect)
+    const pages = [...viewport.querySelectorAll<HTMLElement>('.cf-page')]
+    setScrollMetrics(0)
+    pages.forEach((el, i) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top: i * 1000 } as DOMRect),
+    )
+    layout.prev()
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' })
+
+    scrollTo.mockClear()
+    setScrollMetrics(2000)
+    pages.forEach((el, i) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top: i * 1000 - 2000 } as DOMRect),
+    )
+    layout.next()
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('跨過中線的頁面成為目前頁，並發出 pagechange', () => {

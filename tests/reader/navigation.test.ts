@@ -205,14 +205,14 @@ describe('bindNavigationKeys', () => {
     expect(layout.prev).toHaveBeenCalledTimes(2)
   })
 
-  it('條漫：→ 捲到下一頁頂端、← 捲到上一頁頂端', async () => {
+  it('條漫：→／← 交給版面的 next／prev（捲到頁面交界）', async () => {
     await enter({ mode: 'strip' })
     layout.visible = [2]
     press('d')
-    expect(layout.goTo).toHaveBeenLastCalledWith(3)
+    expect(layout.next).toHaveBeenCalledTimes(1)
     press('a')
-    expect(layout.goTo).toHaveBeenLastCalledWith(1)
-    expect(layout.next).not.toHaveBeenCalled()
+    expect(layout.prev).toHaveBeenCalledTimes(1)
+    expect(layout.goTo).not.toHaveBeenCalled()
   })
 
   it('條漫：↓↑ 捲動 15%、空白鍵平滑捲動 85%；長按時不做平滑動畫', async () => {

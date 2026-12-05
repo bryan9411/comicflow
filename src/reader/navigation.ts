@@ -12,7 +12,6 @@
  */
 
 import type { Direction, ReaderMode } from '@/src/core/types'
-import { STRIP_STEP_RATIO } from './layouts/strip'
 
 export type NavAction = 'next' | 'prev' | 'scrollDown' | 'scrollUp' | 'pageDown' | 'pageUp'
 
@@ -28,8 +27,8 @@ export const CHAPTER_END_EVENT = 'chapterend'
 
 /** `↓`／`↑` 每次捲動的視窗高度比例。 */
 export const LINE_SCROLL_RATIO = 0.15
-/** 空白鍵每次捲動的視窗高度比例，與條漫的 `next()`／`prev()` 一致。 */
-export const PAGE_SCROLL_RATIO = STRIP_STEP_RATIO
+/** 空白鍵每次捲動的視窗高度比例，保留一點上一屏的內容幫助銜接。 */
+export const PAGE_SCROLL_RATIO = 0.85
 
 /** 所有翻頁與捲動快捷鍵的 `event.key`（字母含大小寫：Caps Lock 或 Shift 時為大寫）。 */
 export const NAVIGATION_KEYS: readonly string[] = [
