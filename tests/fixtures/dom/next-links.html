@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>測試漫畫 第 5 話 第 2 頁 - 範例漫畫站</title>
+    <!-- 同話翻頁用的 rel：文字未知，但目標是同一話的下一頁 -->
+    <link rel="prev" href="/comic/123/5?p=1" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/">首頁</a>
+      <!-- 不同網域的「下一話」：必須排除 -->
+      <a href="https://other-site.example.org/comic/123/6">下一話</a>
+    </header>
+
+    <main>
+      <div class="page-pager">
+        <a href="/comic/123/5?p=1" rel="prev">上一頁</a>
+        <span>2 / 20</span>
+        <a href="/comic/123/5?p=3" rel="next">下一頁</a>
+      </div>
+
+      <img src="/pages/02.jpg" width="800" height="1150" alt="2" />
+
+      <!-- 無效連結：javascript:、# 開頭、目前網址 -->
+      <a href="javascript:void(0)">下一話</a>
+      <a href="#comments">下一話</a>
+      <a href="/comic/123/5?p=2#top">下一話</a>
+
+      <div class="chapter-nav">
+        <a href="/comic/123/4" title="上一話">«</a>
+        <a href="/comic/123/list">目錄</a>
+        <a href="/comic/123/6">下一話：決戰前夕</a>
+      </div>
+    </main>
+
+    <aside class="related">
+      <!-- 不在章節導覽區的箭頭：不採用 -->
+      <a href="/comic/999/1">›</a>
+    </aside>
+  </body>
+</html>
