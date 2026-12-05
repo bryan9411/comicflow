@@ -1,2 +1,5 @@
 # 規格書只留在本機，不納入版控
 docs/PROMPT.md
+
+# codegraph
+/.codegraph/
