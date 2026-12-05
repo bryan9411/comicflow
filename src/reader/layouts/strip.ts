@@ -3,6 +3,9 @@
  *
  * 目前頁 = 跨過視窗中央水平線的那一頁，以 IntersectionObserver 追蹤；
  * 捲到最頂或最底時直接視為第一頁或最後一頁（太短的頁面可能永遠碰不到中線）。
+ *
+ * 「統一圖片寬度與無縫拼接」開啟時 `.cf-strip[data-unify]`：每頁撐滿閱讀寬度、頁間零間距；
+ * 關閉時每頁以原始寬度（`--cf-natural-width`）顯示、不超過閱讀寬度，頁間 8px。
  */
 
 import type { Settings } from '@/src/core/settings-schema'
@@ -11,6 +14,10 @@ import { PAGE_CHANGE_EVENT, type Layout, type PageChangeDetail } from './types'
 
 /** `next()`／`prev()` 每次捲動的視窗高度比例，保留一點上一屏的內容幫助銜接。 */
 export const STRIP_STEP_RATIO = 0.85
+
+/** 統一寬度提示條停留的時間與淡出時間（ms），淡出與 CSS 的 `hud-fade` 一致。 */
+export const UNIFY_HINT_DURATION = 2000
+export const UNIFY_HINT_FADE = 240
 
 export interface CenterPageInput {
   /** 目前跨過中線的頁面索引。 */
@@ -52,11 +59,50 @@ function renderPage(doc: Document, page: PageImage, index: number): HTMLElement 
     img.width = page.width
     img.height = page.height
     img.style.aspectRatio = `auto ${page.width} / ${page.height}`
+    setNaturalWidth(img, page.width)
   }
+  // 關閉統一寬度時以原始寬度顯示；用 CSS 變數而非 width: auto，
+  // 尺寸未知的圖片載入前才能先以閱讀寬度佔位（否則高度為 0，懶載入會一次全部觸發）
+  img.addEventListener('load', () => setNaturalWidth(img, img.naturalWidth), { once: true })
   img.src = page.src
 
   wrapper.append(img)
   return wrapper
+}
+
+function setNaturalWidth(img: HTMLImageElement, width: number): void {
+  if (width > 0) img.style.setProperty('--cf-natural-width', `${width}px`)
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+/** 尺規圖示（內嵌 SVG，不從網路載入；不用 innerHTML，避免原站的 Trusted Types 擋下）。 */
+function rulerIcon(doc: Document): SVGSVGElement {
+  const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  const path = doc.createElementNS(SVG_NS, 'path')
+  path.setAttribute('fill', 'currentColor')
+  path.setAttribute(
+    'd',
+    'M3 7h18a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm1 2v6h16V9h-2v3h-2V9h-2v3h-2V9h-2v3H8V9H6v3H4V9Z',
+  )
+  svg.append(path)
+  return svg
+}
+
+function renderUnifyHint(doc: Document, stripWidth: number): HTMLElement {
+  const hint = doc.createElement('div')
+  hint.className = 'cf-hint'
+  hint.setAttribute('role', 'status')
+  const text = doc.createElement('span')
+  const width = doc.createElement('span')
+  width.className = 'cf-mono'
+  width.textContent = `${stripWidth}px`
+  text.append('統一圖片寬度（', width, ' 置中）· 已消除白縫與大小跳動')
+  hint.append(rulerIcon(doc), text)
+  return hint
 }
 
 function prefersReducedMotion(doc: Document): boolean {
@@ -71,6 +117,8 @@ export function createStripLayout(viewport: HTMLElement): Layout {
   let settings: Settings | null = null
   const crossing = new Set<number>()
   let current = -1
+  let hint: HTMLElement | null = null
+  let hintTimers: ReturnType<typeof setTimeout>[] = []
 
   function setCurrent(index: number): void {
     if (index === current) return
@@ -101,7 +149,27 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     resolve()
   }
 
+  function hideHint(): void {
+    for (const timer of hintTimers) clearTimeout(timer)
+    hintTimers = []
+    hint?.remove()
+    hint = null
+  }
+
+  /** 頂部提示條：停留 2 秒後淡出並移除。 */
+  function showHint(stripWidth: number): void {
+    hideHint()
+    const el = renderUnifyHint(doc, stripWidth)
+    hint = el
+    viewport.append(el)
+    hintTimers = [
+      setTimeout(() => el.classList.add('cf-hint--out'), UNIFY_HINT_DURATION),
+      setTimeout(hideHint, UNIFY_HINT_DURATION + UNIFY_HINT_FADE),
+    ]
+  }
+
   function teardown(): void {
+    hideHint()
     observer?.disconnect()
     observer = null
     crossing.clear()
@@ -111,7 +179,9 @@ export function createStripLayout(viewport: HTMLElement): Layout {
   }
 
   function applySettings(): void {
-    if (strip && settings) strip.style.setProperty('--cf-strip-width', `${settings.stripWidth}px`)
+    if (!strip || !settings) return
+    strip.style.setProperty('--cf-strip-width', `${settings.stripWidth}px`)
+    strip.toggleAttribute('data-unify', settings.unifyWidth)
   }
 
   function scrollStep(direction: 1 | -1): void {
@@ -141,10 +211,17 @@ export function createStripLayout(viewport: HTMLElement): Layout {
       })
       for (const el of pageEls) observer.observe(el)
       setCurrent(pageEls.length > 0 ? 0 : -1)
+      if (nextSettings.unifyWidth && pageEls.length > 0) showHint(nextSettings.stripWidth)
     },
     update(nextSettings) {
+      const previous = settings
       settings = nextSettings
       applySettings()
+      if (!strip || pageEls.length === 0) return
+      if (!nextSettings.unifyWidth) hideHint()
+      else if (!previous?.unifyWidth || previous.stripWidth !== nextSettings.stripWidth) {
+        showHint(nextSettings.stripWidth)
+      }
     },
     goTo(index) {
       if (pageEls.length === 0) return

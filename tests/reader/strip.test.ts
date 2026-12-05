@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { PageImage } from '@/src/core/types'
-import { createStripLayout, resolveCenterPage, STRIP_STEP_RATIO } from '@/src/reader/layouts/strip'
+import {
+  createStripLayout,
+  resolveCenterPage,
+  STRIP_STEP_RATIO,
+  UNIFY_HINT_DURATION,
+  UNIFY_HINT_FADE,
+} from '@/src/reader/layouts/strip'
 import { PAGE_CHANGE_EVENT, type Layout, type PageChangeEvent } from '@/src/reader/layouts/types'
 
 const PAGES: PageImage[] = [
@@ -68,6 +74,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   layout.destroy()
   viewport.remove()
   vi.unstubAllGlobals()
@@ -197,6 +204,90 @@ describe('createStripLayout', () => {
     setScrollMetrics(4000, 5000, 1000)
     viewport.dispatchEvent(new Event('scroll'))
     expect(changes).toEqual([[0]])
+  })
+})
+
+describe('統一圖片寬度與無縫拼接', () => {
+  const OFF: Settings = { ...DEFAULT_SETTINGS, unifyWidth: false }
+  const hint = () => viewport.querySelector<HTMLElement>('.cf-hint')
+
+  it('unifyWidth 決定 data-unify，update 後跟著切換', () => {
+    renderWith({ ...DEFAULT_SETTINGS, unifyWidth: true })
+    expect(strip().hasAttribute('data-unify')).toBe(true)
+    layout.update(OFF)
+    expect(strip().hasAttribute('data-unify')).toBe(false)
+    layout.update(DEFAULT_SETTINGS)
+    expect(strip().hasAttribute('data-unify')).toBe(true)
+  })
+
+  it('關閉時 render 不帶 data-unify', () => {
+    renderWith(OFF)
+    expect(strip().hasAttribute('data-unify')).toBe(false)
+  })
+
+  it('原始寬度先取已知尺寸，載入後改用 naturalWidth', () => {
+    renderWith(OFF)
+    const imgs = [...strip().querySelectorAll('img')]
+    expect(imgs[0]!.style.getPropertyValue('--cf-natural-width')).toBe('800px')
+    expect(imgs[1]!.style.getPropertyValue('--cf-natural-width')).toBe('')
+
+    Object.defineProperty(imgs[1]!, 'naturalWidth', { value: 640 })
+    imgs[1]!.dispatchEvent(new Event('load'))
+    expect(imgs[1]!.style.getPropertyValue('--cf-natural-width')).toBe('640px')
+  })
+
+  it('開啟時進入顯示提示條，2 秒後淡出、再 240ms 移除', () => {
+    vi.useFakeTimers()
+    renderWith({ ...DEFAULT_SETTINGS, stripWidth: 900 })
+    const el = hint()!
+    expect(el.getAttribute('role')).toBe('status')
+    expect(el.textContent).toBe('統一圖片寬度（900px 置中）· 已消除白縫與大小跳動')
+    expect(el.querySelector('.cf-mono')!.textContent).toBe('900px')
+    expect(el.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+
+    vi.advanceTimersByTime(UNIFY_HINT_DURATION - 1)
+    expect(el.classList.contains('cf-hint--out')).toBe(false)
+    vi.advanceTimersByTime(1)
+    expect(el.classList.contains('cf-hint--out')).toBe(true)
+    expect(hint()).toBe(el)
+    vi.advanceTimersByTime(UNIFY_HINT_FADE)
+    expect(hint()).toBeNull()
+  })
+
+  it('關閉時不顯示提示條；切換開啟或改寬度時重新顯示，關閉時立即移除', () => {
+    vi.useFakeTimers()
+    renderWith(OFF)
+    expect(hint()).toBeNull()
+
+    layout.update(DEFAULT_SETTINGS)
+    expect(hint()!.textContent).toContain('760px')
+
+    layout.update({ ...DEFAULT_SETTINGS, stripWidth: 1000 })
+    expect(viewport.querySelectorAll('.cf-hint')).toHaveLength(1)
+    expect(hint()!.textContent).toContain('1000px')
+
+    // 設定沒變（例如只改了其他模式的設定）不重複提示
+    vi.advanceTimersByTime(UNIFY_HINT_DURATION + UNIFY_HINT_FADE)
+    layout.update({ ...DEFAULT_SETTINGS, stripWidth: 1000, wideDetect: false })
+    expect(hint()).toBeNull()
+
+    layout.update({ ...DEFAULT_SETTINGS, stripWidth: 1000 })
+    layout.update(OFF)
+    expect(hint()).toBeNull()
+  })
+
+  it('沒有頁面時不顯示提示條', () => {
+    layout = createStripLayout(viewport)
+    layout.render([], DEFAULT_SETTINGS)
+    expect(hint()).toBeNull()
+  })
+
+  it('destroy 移除提示條並取消計時', () => {
+    vi.useFakeTimers()
+    renderWith()
+    layout.destroy()
+    expect(hint()).toBeNull()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 

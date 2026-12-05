@@ -16,6 +16,12 @@
   --cf-placeholder: #1b1b1e;
   --cf-scrollbar: #35343c;
   --cf-focus: #929094;
+  --cf-surface-container: rgb(31 31 36 / 0.92);
+  --cf-outline-variant: #35343c;
+  --cf-tertiary: #74d8bd;
+  --cf-font-label: 'Noto Sans TC', system-ui, sans-serif;
+  --cf-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --cf-hud-fade: 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .cf-viewport {
@@ -38,6 +44,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
   width: min(var(--cf-strip-width), 100%);
   margin: 0 auto;
 }
@@ -45,14 +52,85 @@
 .cf-page {
   display: block;
   width: 100%;
+  line-height: 0;
 }
 
+/*
+ * 關閉統一寬度：每頁以原始寬度置中，最大不超過閱讀寬度，保留原始比例。
+ * --cf-natural-width 由版面依已知尺寸或載入後的 naturalWidth 設定；未知前先撐滿閱讀寬度佔位。
+ */
 .cf-page > img {
   display: block;
-  width: 100%;
+  width: min(100%, var(--cf-natural-width, 100%));
+  max-width: 100%;
   height: auto;
+  margin: 0 auto;
   /* 尺寸未知時先以常見的漫畫比例佔位，載入後改用圖片本身的比例，避免捲動時版面跳動 */
   aspect-ratio: auto 2 / 3;
   background: var(--cf-placeholder);
   user-select: none;
+}
+
+/* 統一圖片寬度與無縫拼接：每頁撐滿閱讀寬度，頁間沒有任何空隙（含行內圖片的基線白縫） */
+.cf-strip[data-unify] {
+  gap: 0;
+  line-height: 0;
+  font-size: 0;
+}
+
+.cf-strip[data-unify] .cf-page > img {
+  width: 100%;
+  margin: 0;
+}
+
+/* 進入時的頂部提示條：只做透明度過渡，不動幾何尺寸 */
+.cf-hint {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 4px 12px;
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: 9999px;
+  background: var(--cf-surface-container);
+  backdrop-filter: blur(12px);
+  color: var(--cf-on-bg);
+  font: 500 11px/16px var(--cf-font-label);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--cf-hud-fade);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.cf-hint > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--cf-tertiary);
+}
+
+.cf-hint--out {
+  opacity: 0;
+}
+
+.cf-mono {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hint {
+    transition: none;
+  }
 }
