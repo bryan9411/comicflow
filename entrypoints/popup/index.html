@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ComicFlow</title>
+    <style>
+      body {
+        margin: 0;
+        width: 280px;
+        padding: 16px;
+        font:
+          14px/1.5 'Noto Sans TC',
+          'PingFang TC',
+          'Microsoft JhengHei',
+          system-ui,
+          sans-serif;
+        background: #121215;
+        color: #e8e8ec;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      #origin {
+        margin: 0 0 12px;
+        color: #a0a0a8;
+        word-break: break-all;
+      }
+      #status {
+        margin: 0 0 12px;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        cursor: pointer;
+      }
+      label:has(input:disabled) {
+        opacity: 0.5;
+        cursor: default;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ComicFlow</h1>
+    <p id="origin"></p>
+    <p id="status">啟動中…</p>
+    <label><input id="remember" type="checkbox" disabled />記住此網站</label>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
