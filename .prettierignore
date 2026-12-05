@@ -1,0 +1,9 @@
+# 文件與預覽稿維持原樣，不交給 Prettier 改寫
+docs/
+CLAUDE.md
+
+# 產生檔與鎖定檔
+pnpm-lock.yaml
+.output/
+.wxt/
+.codegraph/
