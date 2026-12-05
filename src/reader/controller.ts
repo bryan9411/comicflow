@@ -5,6 +5,9 @@
  * 沉浸期間訂閱設定變更：切換閱讀模式時重建版面並保留目前頁碼，其他設定直接套用。
  * 偵測到 Canvas 站時改走降級模式（不掛覆蓋層）。
  * 退出時只卸下（還原原站），保留偵測結果；再次進入直接重來，不重新偵測。
+ *
+ * 翻頁與捲動快捷鍵經 `navigate()` 執行（對應表見 navigation.ts）；
+ * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend`，並提示「已是本話最後一頁」。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
@@ -22,6 +25,16 @@ import { createSpreadLayout } from './layouts/spread'
 import { createStripLayout } from './layouts/strip'
 import type { Layout } from './layouts/types'
 import { mountReader } from './mount'
+import { CHAPTER_END_EVENT, isLastPage, scrollDelta, type NavAction } from './navigation'
+
+/** 「已是本話最後一頁」提示停留與淡出的時間（ms），與其他頂部提示一致。 */
+export const CHAPTER_END_HINT_DURATION = 2000
+const CHAPTER_END_HINT_FADE = 240
+
+export interface NavigateOptions {
+  /** 長按產生的重複按鍵：捲動不做平滑動畫（才能持續捲動），也不發出 `chapterend`。 */
+  repeat?: boolean
+}
 
 export interface ReaderController {
   readonly result: DetectResult
@@ -30,6 +43,10 @@ export interface ReaderController {
   readonly degraded: boolean
   /** 目前的閱讀版面；讀取設定完成前與降級模式中為 null。 */
   readonly layout: Layout | null
+  /** 目前套用中的設定；讀取設定完成前與降級模式中為 null。 */
+  readonly settings: Settings | null
+  /** 執行翻頁或捲動；沒有可操作的版面時回傳 false（按鍵交還給網頁）。 */
+  navigate(action: NavAction, options?: NavigateOptions): boolean
   enter(): ActionResponse
   exit(): ActionResponse
   toggle(): ActionResponse
@@ -59,6 +76,15 @@ export function createLayoutFor(mode: ReaderMode, viewport: HTMLElement): Layout
   }
 }
 
+function prefersReducedMotion(doc: Document): boolean {
+  return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+/** 是否已捲到底（內容不足一屏時也算）。 */
+function atBottom(el: HTMLElement): boolean {
+  return el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+}
+
 async function settingsOrDefault(load: () => Promise<Settings>): Promise<Settings> {
   try {
     return await load()
@@ -83,6 +109,8 @@ export function createController(
   interface Session {
     degraded: boolean
     layout: Layout | null
+    settings: Settings | null
+    navigate(action: NavAction, repeat: boolean): boolean
     /** 卸下並還原原站。 */
     end(): void
   }
@@ -100,6 +128,12 @@ export function createController(
     get layout() {
       return session?.layout ?? null
     },
+    get settings() {
+      return session?.settings ?? null
+    },
+    navigate(action, { repeat = false } = {}) {
+      return session?.navigate(action, repeat) ?? false
+    },
     enter() {
       if (session) return { ok: true }
       switch (result.kind) {
@@ -109,6 +143,69 @@ export function createController(
           const { pages } = result.chapter
           /** 目前套用中的設定；版面建立前收到的變更先記在這裡。 */
           let applied: Settings | null = null
+          let hint: HTMLElement | null = null
+          let hintTimers: ReturnType<typeof setTimeout>[] = []
+
+          function hideHint(): void {
+            for (const timer of hintTimers) clearTimeout(timer)
+            hintTimers = []
+            hint?.remove()
+            hint = null
+          }
+
+          /** 頂部提示「已是本話最後一頁」：停留 2 秒後淡出並移除；連按時重新計時。 */
+          function chapterEnd(): void {
+            reader.viewport.dispatchEvent(new CustomEvent(CHAPTER_END_EVENT))
+            hideHint()
+            const el = doc.createElement('div')
+            el.className = 'cf-hint'
+            el.setAttribute('role', 'status')
+            el.textContent = '已是本話最後一頁'
+            hint = el
+            reader.viewport.append(el)
+            hintTimers = [
+              setTimeout(() => el.classList.add('cf-hint--out'), CHAPTER_END_HINT_DURATION),
+              setTimeout(hideHint, CHAPTER_END_HINT_DURATION + CHAPTER_END_HINT_FADE),
+            ]
+          }
+
+          function navigate(action: NavAction, repeat: boolean): boolean {
+            const layout = current.layout
+            if (!layout || !applied) return false
+            const viewport = reader.viewport
+            const visible = layout.currentPage()
+            const last = isLastPage(visible, pages.length)
+
+            const delta = scrollDelta(action, viewport.clientHeight)
+            if (delta !== 0) {
+              if (action === 'pageDown' && atBottom(viewport)) {
+                if (!repeat) chapterEnd()
+                return true
+              }
+              viewport.scrollBy({
+                top: delta,
+                behavior: repeat || prefersReducedMotion(doc) ? 'auto' : 'smooth',
+              })
+              return true
+            }
+
+            if (visible.length === 0) return true // 雙頁並排配對完成前
+            if (action === 'next') {
+              if (!last) {
+                // 條漫的 next() 是捲動一屏；快捷鍵要捲到下一頁頂端
+                if (applied.mode === 'strip') layout.goTo(Math.max(...visible) + 1)
+                else layout.next()
+              } else if (applied.mode === 'strip' && !atBottom(viewport)) {
+                // 最後一頁比視窗高：先捲到底，再按一次才算讀完
+                viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'auto' })
+              } else if (!repeat) chapterEnd()
+              return true
+            }
+            hideHint()
+            if (applied.mode === 'strip') layout.goTo(Math.min(...visible) - 1)
+            else layout.prev()
+            return true
+          }
 
           function build(settings: Settings, page: number): void {
             current.layout?.destroy()
@@ -137,7 +234,12 @@ export function createController(
           const current: Session = {
             degraded: false,
             layout: null,
+            get settings() {
+              return current.layout ? applied : null
+            },
+            navigate,
             end() {
+              hideHint()
               unsubscribe()
               current.layout?.destroy()
               current.layout = null
@@ -158,7 +260,13 @@ export function createController(
         case 'canvas': {
           // 進入時才找畫布：網站可能在偵測後重新產生 canvas
           const handle = degrade(doc, { canvases: readerCanvases(doc), purifySelectors })
-          session = { degraded: true, layout: null, end: () => handle.exit() }
+          session = {
+            degraded: true,
+            layout: null,
+            settings: null,
+            navigate: () => false,
+            end: () => handle.exit(),
+          }
           return { ok: true }
         }
         case 'none':

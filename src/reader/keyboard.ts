@@ -5,6 +5,9 @@
  * 處理函式回傳 `true` 表示已處理，才 `preventDefault()`；回傳 `false` 時按鍵照常傳給網頁。
  */
 
+import type { ReaderController } from './controller'
+import { NAVIGATION_KEYS, resolveAction } from './navigation'
+
 export type KeyHandler = (event: KeyboardEvent) => boolean
 
 export interface Keyboard {
@@ -61,4 +64,25 @@ export function createKeyboard(target: Window = window): Keyboard {
       target.removeEventListener('keydown', onKeyDown, { capture: true })
     },
   }
+}
+
+/**
+ * 註冊翻頁與捲動快捷鍵（方向鍵、WASD、空白鍵）。
+ * 只在閱讀版面就緒時處理；未進入、降級模式或讀取設定中時交還給網頁。
+ */
+export function bindNavigationKeys(
+  keyboard: Keyboard,
+  controller: Pick<ReaderController, 'active' | 'settings' | 'navigate'>,
+): () => void {
+  return keyboard.bind(NAVIGATION_KEYS, (event) => {
+    const settings = controller.settings
+    if (!controller.active || !settings) return false
+    const action = resolveAction(event.key, {
+      mode: settings.mode,
+      direction: settings.direction,
+      shift: event.shiftKey,
+    })
+    if (!action) return false
+    return controller.navigate(action, { repeat: event.repeat })
+  })
 }

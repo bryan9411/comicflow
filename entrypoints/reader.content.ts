@@ -5,7 +5,7 @@ import { getRule } from '@/src/core/site-registry'
 import { DEFAULT_SETTINGS } from '@/src/core/settings-schema'
 import { loadSettings } from '@/src/core/settings-store'
 import { bindImmersiveKeys, createController } from '@/src/reader/controller'
-import { createKeyboard } from '@/src/reader/keyboard'
+import { bindNavigationKeys, createKeyboard } from '@/src/reader/keyboard'
 
 declare global {
   interface Window {
@@ -47,7 +47,9 @@ export default defineContentScript({
 
     controller.then(
       async (reader) => {
-        bindImmersiveKeys(createKeyboard(), reader)
+        const keyboard = createKeyboard()
+        bindImmersiveKeys(keyboard, reader)
+        bindNavigationKeys(keyboard, reader)
         window.__comicflowEnter = () => void reader.enter()
         // 從 Popup 注入時一律進入；記住網站的自動載入依「自動進入」設定
         const autoEnter =
