@@ -1,0 +1,112 @@
+import type { StatusResponse } from '@/src/core/messages'
+import { useTabStatus, type TabError } from '@/src/popup/useTabStatus'
+import { Toggle } from '@/src/ui/components/Toggle'
+import { Close, MenuBook, Warning } from '@/src/ui/icons'
+
+/** 標題列第二行用的網域：去掉 `www.`。 */
+function hostOf(origin: string): string {
+  return new URL(origin).hostname.replace(/^www\./, '')
+}
+
+function Subtitle({ origin, status }: { origin: string | null; status: StatusResponse | null }) {
+  if (!origin) return null
+  const host = hostOf(origin)
+  // 有話數時顯示話數（等寬數字）；沒有時退回作品名
+  const extra = status?.chapterLabel ? (
+    <span class="popup-header__episode">{status.chapterLabel}</span>
+  ) : (
+    status?.title
+  )
+  return (
+    <span class="popup-header__sub" title={status?.title ?? host}>
+      {host}
+      {extra && <> · {extra}</>}
+    </span>
+  )
+}
+
+function Header({ origin, status }: { origin: string | null; status: StatusResponse | null }) {
+  return (
+    <header class="popup-header">
+      <span class="popup-header__mark">
+        <MenuBook size={18} />
+      </span>
+      <div class="popup-header__text">
+        <h1 class="popup-header__title">ComicFlow</h1>
+        <Subtitle origin={origin} status={status} />
+      </div>
+      <button type="button" class="popup-close" aria-label="關閉" onClick={() => window.close()}>
+        <Close size={18} />
+      </button>
+    </header>
+  )
+}
+
+const ERROR_COPY: Record<TabError, { title: string; body: string }> = {
+  restricted: {
+    title: '此頁面無法使用 ComicFlow',
+    body: '瀏覽器內建頁面、擴充功能商店與本機檔案不開放擴充套件讀取。請在漫畫網站的閱讀頁開啟。',
+  },
+  failed: {
+    title: '無法在此分頁啟動 ComicFlow',
+    body: '重新整理頁面後再點一次擴充圖示。',
+  },
+}
+
+function Notice({ error }: { error: TabError }) {
+  const { title, body } = ERROR_COPY[error]
+  return (
+    <section class="popup-notice" role="status">
+      <Warning size={18} class="popup-notice__icon" />
+      <div class="popup-notice__text">
+        <h2 class="popup-notice__title">{title}</h2>
+        <p class="popup-notice__body">{body}</p>
+      </div>
+    </section>
+  )
+}
+
+function immersiveDescription(loading: boolean, status: StatusResponse | null): string | undefined {
+  if (loading) return '啟動中…'
+  if (status?.detect === 'none') return '此頁沒有找到漫畫圖片'
+  return undefined
+}
+
+export function App() {
+  const { origin, status, loading, error, setActive, remembered, rememberBusy, setRemembered } =
+    useTabStatus()
+
+  return (
+    <main class="popup" aria-busy={loading}>
+      <Header origin={origin} status={status} />
+
+      {error ? (
+        <Notice error={error} />
+      ) : (
+        <>
+          <Toggle
+            label="純淨沉浸模式"
+            description={immersiveDescription(loading, status)}
+            checked={status?.active ?? false}
+            disabled={loading || !status || status.detect === 'none'}
+            onChange={setActive}
+          />
+          {/* 排版設定在 4-2-01 填入 */}
+          <div class="popup-placeholder">設定載入中</div>
+          <Toggle
+            label="記住此網站"
+            checked={remembered}
+            disabled={loading || rememberBusy}
+            onChange={setRemembered}
+          />
+        </>
+      )}
+
+      <footer class="popup-keys" aria-label="快捷鍵">
+        <span>←/→·WASD</span>
+        <span>Alt+滾輪放大</span>
+        <span>v/Esc 沉浸</span>
+      </footer>
+    </main>
+  )
+}

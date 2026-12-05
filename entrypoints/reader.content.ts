@@ -75,6 +75,7 @@ function statusOf({ result, adapter }: Detection): StatusResponse {
         ...base,
         detect: result.chapter.source,
         title: result.chapter.title,
+        ...(result.chapter.chapterLabel && { chapterLabel: result.chapter.chapterLabel }),
         pageCount: result.chapter.pages.length,
       }
     case 'canvas':

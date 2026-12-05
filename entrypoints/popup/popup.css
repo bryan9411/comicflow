@@ -1,0 +1,154 @@
+/*
+ * Popup 外框（預覽稿 01 的 #extension-popup）。值一律取自 tokens.css。
+ * Chrome 的 Popup 視窗由瀏覽器繪製外框，因此不另加圓角與陰影。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--cf-surface);
+}
+
+body {
+  width: 340px;
+  color: var(--cf-on-surface);
+  font: var(--cf-type-body-md);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-md);
+  padding: var(--cf-gutter-lg);
+}
+
+/* ── 標題列 ── */
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-gutter-sm);
+  padding-bottom: var(--cf-gutter-md);
+  border-bottom: 1px solid var(--cf-outline-variant);
+}
+.popup-header__mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cf-radius);
+  background: var(--cf-primary-container);
+  color: var(--cf-on-primary-container);
+}
+.popup-header__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.popup-header__title {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-title-md);
+  letter-spacing: var(--cf-tracking-title-md);
+}
+.popup-header__sub {
+  overflow: hidden;
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup-header__episode {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.popup-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: var(--cf-gutter-xs);
+  border: 0;
+  border-radius: var(--cf-radius-full);
+  background: transparent;
+  color: var(--cf-on-surface-variant);
+  cursor: pointer;
+  transition:
+    background-color var(--cf-dur-state) var(--cf-ease-state),
+    color var(--cf-dur-state) var(--cf-ease-state);
+}
+.popup-close:hover {
+  background: var(--cf-surface-container-high);
+  color: var(--cf-on-surface);
+}
+.popup-close:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: var(--cf-focus-offset);
+}
+
+/* ── 設定區佔位（4-2-01 填入） ── */
+.popup-placeholder {
+  padding: var(--cf-gutter-md);
+  border: 1px dashed var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  color: var(--cf-outline);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+  text-align: center;
+}
+
+/* ── 受限頁面／失敗說明 ── */
+.popup-notice {
+  display: flex;
+  gap: var(--cf-gutter-sm);
+  padding: var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container);
+}
+.popup-notice__icon {
+  flex-shrink: 0;
+  color: var(--cf-accent);
+}
+.popup-notice__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-xs);
+}
+.popup-notice__title {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-title-sm);
+  letter-spacing: var(--cf-tracking-title-sm);
+}
+.popup-notice__body {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+
+/* ── 快捷鍵提示列 ── */
+.popup-keys {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cf-gutter-sm);
+  padding-top: var(--cf-gutter-xs);
+  color: var(--cf-outline);
+  font: var(--cf-type-mono-sm);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--cf-tracking-mono-sm);
+  white-space: nowrap;
+}
