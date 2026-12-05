@@ -19,7 +19,10 @@ function ancestorsOf(el: Element): Element[] {
 /**
  * 兩個元素到最近共同祖先的層數（取較深的一側），以及共同祖先以下的路徑。
  */
-function relation(a: Element, b: Element): { distance: number; pathA: Element[]; pathB: Element[] } {
+function relation(
+  a: Element,
+  b: Element,
+): { distance: number; pathA: Element[]; pathB: Element[] } {
   const chainA = ancestorsOf(a)
   const chainB = ancestorsOf(b)
   let i = 0

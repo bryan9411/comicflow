@@ -32,7 +32,12 @@ function tagOf(el: Element): string {
 
 /** 標籤加上所有穩定 class，例如 `div.comic-page`。 */
 function segmentOf(el: Element): string {
-  return tagOf(el) + stableClasses(el).map((c) => `.${c}`).join('')
+  return (
+    tagOf(el) +
+    stableClasses(el)
+      .map((c) => `.${c}`)
+      .join('')
+  )
 }
 
 function isUnique(doc: Document, selector: string): boolean {
@@ -125,7 +130,11 @@ export function buildRuleFromImage(img: HTMLImageElement, baseUrl: string = img.
 }
 
 /** 依規則取出這一頁的漫畫圖片，依文件順序、去除重複網址。 */
-export function applyRule(doc: Document, rule: SiteRule, baseUrl: string = doc.baseURI): PageImage[] {
+export function applyRule(
+  doc: Document,
+  rule: SiteRule,
+  baseUrl: string = doc.baseURI,
+): PageImage[] {
   let containers: Element[]
   try {
     containers = [...doc.querySelectorAll(rule.containerSelector)]

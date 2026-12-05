@@ -83,7 +83,10 @@ function positiveInt(value: string | null): number | null {
  * 尺寸依序取：自然尺寸（只在顯示中的就是真圖時）→ width／height 屬性 → 版面尺寸。
  * 懶載入尚未換上真圖時，佔位圖的尺寸不可信，因此不採用。
  */
-export function measure(img: HTMLImageElement, src: string): { width: number | null; height: number | null } {
+export function measure(
+  img: HTMLImageElement,
+  src: string,
+): { width: number | null; height: number | null } {
   const showingReal = (img.currentSrc || img.src) === src
   if (showingReal && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
     return { width: img.naturalWidth, height: img.naturalHeight }
