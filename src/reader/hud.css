@@ -120,6 +120,32 @@
   font-weight: 500;
 }
 
+/* 條漫右上角常駐頁碼：小、低調、不攔截點擊與捲動 */
+.cf-badge {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: 9999px;
+  background: rgb(31 31 36 / 0.64);
+  backdrop-filter: blur(8px);
+  color: #c8c5ca;
+  font: 500 12px/16px var(--cf-font-label);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cf-badge[hidden] {
+  display: none;
+}
+
+.cf-badge-pages {
+  color: #ffb3b6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cf-hud,
   .cf-hud-btn {

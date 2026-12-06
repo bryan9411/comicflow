@@ -1,5 +1,6 @@
 /**
  * 底部極簡半透明 HUD：只顯示話數與頁數進度，兩側各一顆翻頁按鈕。
+ * 條漫模式另在右上角常駐一個小頁碼（話數＋頁數），捲動時不必叫出 HUD 也看得到。
  *
  * 放在閱讀器 Shadow root 中、與 `.cf-viewport` 同層（不受 Alt＋滾輪放大影響），
  * 監聽容器的 `pagechange` 更新頁數。
@@ -51,6 +52,12 @@ export function splitDigits(text: string): TextRun[] {
     runs.push({ text: match[0], mono: match[1] !== undefined })
   }
   return runs
+}
+
+/** 條漫右上角常駐頁碼的頁數部分：「3 / 18」；還沒有目前頁時以破折號佔位。 */
+export function formatBadgePages(pages: readonly number[], total: number): string {
+  const page = pages.length === 0 ? '–' : String(Math.min(...pages) + 1)
+  return `${page} / ${total}`
 }
 
 /** 游標是否在叫出 HUD 的視窗下方區域。 */
@@ -133,6 +140,20 @@ export function createHud(
   const left = button('left')
   const right = button('right')
 
+  /** 把文字放進 `parent`，數字段落包成等寬字。 */
+  function appendDigits(parent: HTMLElement, text: string): void {
+    for (const run of splitDigits(text)) {
+      if (!run.mono) {
+        parent.append(run.text)
+        continue
+      }
+      const num = doc.createElement('span')
+      num.className = 'cf-mono'
+      num.textContent = run.text
+      parent.append(num)
+    }
+  }
+
   const chapterEl = doc.createElement('span')
   chapterEl.className = 'cf-hud-chapter'
   const titleEl = doc.createElement('span')
@@ -144,16 +165,7 @@ export function createHud(
     const labelEl = doc.createElement('span')
     labelEl.className = 'cf-hud-episode'
     labelEl.append(' · ')
-    for (const run of splitDigits(chapter.chapterLabel)) {
-      if (!run.mono) {
-        labelEl.append(run.text)
-        continue
-      }
-      const num = doc.createElement('span')
-      num.className = 'cf-mono'
-      num.textContent = run.text
-      labelEl.append(num)
-    }
+    appendDigits(labelEl, chapter.chapterLabel)
     chapterEl.append(labelEl)
   }
 
@@ -170,13 +182,30 @@ export function createHud(
   progress.append(modeEl, pageEl)
 
   nav.append(left, chapterEl, divider, progress, right)
-  container.append(style, nav)
+
+  // 條漫右上角的常駐頁碼；內容與 HUD 重複，對輔助技術隱藏
+  const badge = doc.createElement('div')
+  badge.className = 'cf-badge'
+  badge.setAttribute('aria-hidden', 'true')
+  if (chapter.chapterLabel) {
+    const episode = doc.createElement('span')
+    episode.className = 'cf-badge-episode'
+    appendDigits(episode, chapter.chapterLabel)
+    badge.append(episode, ' · ')
+  }
+  const badgePages = doc.createElement('span')
+  badgePages.className = 'cf-badge-pages cf-mono'
+  badge.append(badgePages)
+
+  container.append(style, nav, badge)
 
   function renderProgress(): void {
     const prefix = modePrefix(settings.mode)
     modeEl.hidden = prefix === null
     modeEl.textContent = prefix ? `${prefix} · ` : ''
     pageEl.textContent = formatPageLabel(pages, total)
+    badge.hidden = settings.mode !== 'strip'
+    badgePages.textContent = formatBadgePages(pages, total)
   }
 
   function renderButtons(): void {
@@ -269,6 +298,7 @@ export function createHud(
       doc.removeEventListener('mouseout', onMouseOut)
       viewport.removeEventListener(PAGE_CHANGE_EVENT, onPageChange)
       nav.remove()
+      badge.remove()
       style.remove()
     },
   }

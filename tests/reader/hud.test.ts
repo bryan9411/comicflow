@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData } from '@/src/core/types'
 import {
   createHud,
+  formatBadgePages,
   formatChapterLabel,
   formatPageLabel,
   HUD_IDLE_DELAY,
@@ -30,6 +31,16 @@ describe('formatPageLabel', () => {
 
   it('還沒有目前頁時以破折號佔位', () => {
     expect(formatPageLabel([], 18)).toBe('P. – / 18')
+  })
+})
+
+describe('formatBadgePages', () => {
+  it('顯示目前頁（從 1 起）與總頁數', () => {
+    expect(formatBadgePages([2], 18)).toBe('3 / 18')
+  })
+
+  it('還沒有目前頁時以破折號佔位', () => {
+    expect(formatBadgePages([], 18)).toBe('– / 18')
   })
 })
 
@@ -160,6 +171,51 @@ describe('createHud', () => {
     pageChange([14])
     expect(text('.cf-hud-progress')).toBe('P. 15 / 18')
     expect(hud!.element.querySelector<HTMLElement>('.cf-hud-mode')!.hidden).toBe(true)
+  })
+
+  describe('條漫右上角常駐頁碼', () => {
+    const badge = () => container.querySelector<HTMLElement>('.cf-badge')!
+
+    it('條漫顯示話數與頁數，數字用等寬字，隨 pagechange 更新', () => {
+      setup({ mode: 'strip' })
+      pageChange([2])
+      expect(badge().hidden).toBe(false)
+      expect(badge().textContent).toBe('第 352 話 · 3 / 18')
+      expect(badge().querySelector('.cf-badge-episode .cf-mono')!.textContent).toBe('352')
+      expect(badge().querySelector('.cf-badge-pages')!.classList).toContain('cf-mono')
+      pageChange([9])
+      expect(badge().textContent).toBe('第 352 話 · 10 / 18')
+    })
+
+    it('沒有話數時只顯示頁數', () => {
+      hud = createHud(
+        viewport,
+        { ...CHAPTER, chapterLabel: undefined },
+        { ...DEFAULT_SETTINGS, mode: 'strip' },
+        { onNavigate },
+      )
+      pageChange([0])
+      expect(badge().textContent).toBe('1 / 18')
+    })
+
+    it('不隨 HUD 淡出，單頁與雙頁隱藏，切回條漫再顯示', () => {
+      setup({ mode: 'strip' })
+      vi.advanceTimersByTime(HUD_IDLE_DELAY)
+      expect(hud!.visible).toBe(false)
+      expect(badge().hidden).toBe(false)
+      hud!.update({ ...DEFAULT_SETTINGS, mode: 'single' })
+      expect(badge().hidden).toBe(true)
+      hud!.update({ ...DEFAULT_SETTINGS, mode: 'strip' })
+      expect(badge().hidden).toBe(false)
+    })
+
+    it('放在 viewport 旁邊，destroy 時一併移除', () => {
+      setup({ mode: 'strip' })
+      expect(badge().parentNode).toBe(container)
+      hud!.destroy()
+      hud = null
+      expect(container.querySelector('.cf-badge')).toBeNull()
+    })
   })
 
   it('按鈕與 ←／→ 鍵一致：RTL 時左邊是下一頁', () => {
