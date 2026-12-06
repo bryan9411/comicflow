@@ -1,6 +1,6 @@
 {
   "name": "comicflow",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "線上漫畫純淨閱讀：條漫、單頁、雙頁並排與秒開換話",
   "type": "module",
@@ -13,7 +13,8 @@
     "format": "prettier -w .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "zip": "wxt zip"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
