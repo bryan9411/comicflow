@@ -10,10 +10,13 @@
  * 「統一圖片寬度與無縫拼接」開啟時 `.cf-strip[data-unify]`：每頁撐滿閱讀寬度、頁間零間距；
  * 關閉時每頁以原始寬度（`--cf-natural-width`）顯示、不超過閱讀寬度，頁間 8px。
  * 改變閱讀寬度或統一寬度會改變每頁高度：套用前記下視窗頂端在哪一頁的哪個比例，套用後捲回同一處。
+ *
+ * 長篇（超過 `RELEASE_MIN_PAGES` 頁）時遠離視窗的頁面會釋放 `src`，見 `virtualize.ts`。
  */
 
 import type { Settings } from '@/src/core/settings-schema'
 import type { PageImage } from '@/src/core/types'
+import { createImageReleaser, type ImageReleaser } from '../virtualize'
 import { PAGE_CHANGE_EVENT, type Layout, type PageChangeDetail } from './types'
 
 /** 判斷頁面頂端是否已在視窗頂端上方／下方的容許誤差（px），吸收小數點捲動位置。 */
@@ -127,6 +130,7 @@ export function createStripLayout(viewport: HTMLElement): Layout {
   let strip: HTMLElement | null = null
   let pageEls: HTMLElement[] = []
   let observer: IntersectionObserver | null = null
+  let releaser: ImageReleaser | null = null
   let settings: Settings | null = null
   const crossing = new Set<number>()
   let current = -1
@@ -185,6 +189,8 @@ export function createStripLayout(viewport: HTMLElement): Layout {
     hideHint()
     observer?.disconnect()
     observer = null
+    releaser?.destroy()
+    releaser = null
     crossing.clear()
     strip?.remove()
     strip = null
@@ -239,6 +245,15 @@ export function createStripLayout(viewport: HTMLElement): Layout {
       pageEls = pages.map((page, index) => renderPage(doc, page, index))
       strip.append(...pageEls)
       viewport.append(strip)
+
+      releaser = createImageReleaser(
+        viewport,
+        pageEls.map((el, index) => ({
+          target: el,
+          img: el.querySelector('img')!,
+          src: pages[index]!.src,
+        })),
+      )
 
       // 上下邊界各內縮 50%，只剩一條中線：跨過中線的頁面就是目前頁
       observer = new IntersectionObserver(onIntersect, {
