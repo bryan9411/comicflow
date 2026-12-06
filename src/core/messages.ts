@@ -1,4 +1,5 @@
 import { browser, type Browser } from 'wxt/browser'
+import type { NextChapterStatus } from '@/src/preload/next-chapter'
 import type { ChapterSource } from './types'
 
 /** Popup 送給內容腳本的訊息。 */
@@ -25,6 +26,8 @@ export interface StatusResponse {
   chapterLabel?: string
   pageCount?: number
   currentPage?: number
+  /** 下一話網址與預取狀態；沒有下一話時省略。 */
+  nextChapter?: NextChapterStatus
 }
 
 export interface ActionResponse {

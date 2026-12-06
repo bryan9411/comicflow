@@ -13,8 +13,11 @@ export interface SiteAdapter {
   detect(doc: Document, url: URL): Promise<DetectResult>
   /** 降級或純淨模式時要隱藏的原站元素。 */
   purifySelectors?: string[]
-  /** 從下一話的 HTML 解出頁面清單與再下一話網址，供預取下一話使用。 */
-  parseChapterHtml?(html: string, url: URL): Promise<Pick<ChapterData, 'pages' | 'nextUrl'> | null>
+  /** 從下一話的 HTML 解出頁面清單、話數與再下一話網址，供預取下一話使用。 */
+  parseChapterHtml?(
+    html: string,
+    url: URL,
+  ): Promise<Pick<ChapterData, 'pages' | 'nextUrl' | 'chapterLabel'> | null>
   /**
    * 圖片 CDN 會核對章節 Referer 時宣告；預載下一話圖片時改用
    * `fetch(no-cors)` 帶下一話網址（見 docs/design/001 第 3 節）。

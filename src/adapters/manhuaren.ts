@@ -128,8 +128,12 @@ export const manhuarenAdapter: SiteAdapter = {
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const chapter = parseChapterDocument(doc, url)
     if (!chapter) return Promise.resolve(null)
-    const { pages, nextUrl } = chapter
-    return Promise.resolve(nextUrl ? { pages, nextUrl } : { pages })
+    const { pages, nextUrl, chapterLabel } = chapter
+    return Promise.resolve({
+      pages,
+      ...(nextUrl && { nextUrl }),
+      ...(chapterLabel && { chapterLabel }),
+    })
   },
   preloadReferrer: 'next-chapter',
 }

@@ -131,7 +131,11 @@ describe.each(SAMPLES)('$name', (sample) => {
     const detected = await manhuarenAdapter.detect(parse(sample.html), url)
     expect(parsed?.pages).toHaveLength(sample.pages)
     expect(parsed?.nextUrl).toBe(sample.nextUrl)
-    if (detected.kind === 'images') expect(parsed?.pages).toEqual(detected.chapter.pages)
+    expect(parsed?.chapterLabel).toMatch(/^第\d+话$/)
+    if (detected.kind === 'images') {
+      expect(parsed?.pages).toEqual(detected.chapter.pages)
+      expect(parsed?.chapterLabel).toBe(detected.chapter.chapterLabel)
+    }
   })
 
   it('purifySelectors 都對得到樣本中的元素', () => {

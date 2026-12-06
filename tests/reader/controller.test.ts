@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData, DetectResult } from '@/src/core/types'
 import { createController, createLayoutFor, type ControllerOptions } from '@/src/reader/controller'
+import {
+  NEXT_CHAPTER_EVENT,
+  type NextChapterOptions,
+  type NextChapterStatus,
+} from '@/src/preload/next-chapter'
 import type { DegradeHandle, DegradeOptions } from '@/src/reader/degrade'
 import { PAGE_CHANGE_EVENT, type Layout } from '@/src/reader/layouts/types'
 import type { ReaderHandle } from '@/src/reader/mount'
@@ -447,5 +452,115 @@ describe('節制預載', () => {
     queue.setWindow.mockClear()
     pageChange([0])
     expect(queue.setWindow).not.toHaveBeenCalled()
+  })
+})
+
+describe('下一話預取', () => {
+  const PAGES = Array.from({ length: 10 }, (_, index) => ({
+    index,
+    src: `https://example.com/${index + 1}.jpg`,
+  }))
+  const NEXT = 'https://example.com/book/6.html'
+
+  function fakePrefetcher() {
+    let options: NextChapterOptions | null = null
+    const prefetcher = {
+      status: { url: NEXT, state: 'idle' } as NextChapterStatus | null,
+      prefetch: vi.fn(),
+      destroy: vi.fn(),
+    }
+    const nextChapter = vi.fn<NonNullable<ControllerOptions['nextChapter']>>((o) => {
+      options = o
+      return prefetcher
+    })
+    return { prefetcher, nextChapter, options: () => options! }
+  }
+
+  async function setup(settings: Settings = { ...DEFAULT_SETTINGS, mode: 'single' }) {
+    const { mount } = fakeMount()
+    const fake = fakePrefetcher()
+    const { layout, createLayout } = layoutOptions()
+    const c = createController(
+      { kind: 'images', chapter: { ...CHAPTER, pages: PAGES, nextUrl: NEXT } },
+      {
+        mount,
+        createLayout,
+        loadSettings: () => Promise.resolve(settings),
+        url: 'https://example.com/book/5.html',
+        nextChapter: fake.nextChapter,
+        adapter: { preloadReferrer: 'next-chapter' },
+      },
+    )
+    c.enter()
+    await flush()
+    const pageChange = (pages: number[]) =>
+      viewport.dispatchEvent(new CustomEvent(PAGE_CHANGE_EVENT, { detail: { pages } }))
+    return { c, layout, pageChange, ...fake }
+  }
+
+  it('以偵測結果的下一話、目前頁網址與適配器宣告建立預取器', async () => {
+    const { c, options } = await setup()
+    expect(options()).toMatchObject({
+      currentUrl: 'https://example.com/book/5.html',
+      nextUrl: NEXT,
+      preloadReferrer: 'next-chapter',
+    })
+    expect(c.nextChapter).toEqual({ url: NEXT, state: 'idle' })
+    c.exit()
+  })
+
+  it('分頁模式進入最後 3 頁時以 preloadCount 預取', async () => {
+    const { c, pageChange, prefetcher } = await setup({
+      ...DEFAULT_SETTINGS,
+      mode: 'single',
+      preloadCount: 3,
+    })
+    pageChange([6])
+    expect(prefetcher.prefetch).not.toHaveBeenCalled()
+    pageChange([7])
+    expect(prefetcher.prefetch).toHaveBeenCalledWith(3)
+    c.exit()
+  })
+
+  it('條漫捲動進度 ≥ 80% 時預取', async () => {
+    const { c, prefetcher } = await setup({ ...DEFAULT_SETTINGS, mode: 'strip' })
+    Object.defineProperties(viewport, {
+      scrollHeight: { value: 10000, configurable: true },
+      clientHeight: { value: 1000, configurable: true },
+      scrollTop: { value: 6000, configurable: true, writable: true },
+    })
+    viewport.dispatchEvent(new Event('scroll'))
+    expect(prefetcher.prefetch).not.toHaveBeenCalled()
+    viewport.scrollTop = 7000
+    viewport.dispatchEvent(new Event('scroll'))
+    expect(prefetcher.prefetch).toHaveBeenCalledWith(DEFAULT_SETTINGS.preloadCount)
+    c.exit()
+    for (const key of ['scrollHeight', 'clientHeight', 'scrollTop']) {
+      Reflect.deleteProperty(viewport, key)
+    }
+  })
+
+  it('狀態改變時在閱讀器上發出 nextchapterchange；退出後不再發出', async () => {
+    const { c, options } = await setup()
+    const events: NextChapterStatus[] = []
+    const listener = (e: Event) => events.push((e as CustomEvent<NextChapterStatus>).detail)
+    viewport.addEventListener(NEXT_CHAPTER_EVENT, listener)
+    const ready: NextChapterStatus = { url: NEXT, label: '第 6 話', state: 'ready' }
+    options().onChange!(ready)
+    expect(events).toEqual([ready])
+    c.exit()
+    options().onChange!(ready)
+    expect(events).toHaveLength(1)
+    viewport.removeEventListener(NEXT_CHAPTER_EVENT, listener)
+  })
+
+  it('退出再進入沿用同一個預取器；換上新的偵測結果時重建', async () => {
+    const { c, nextChapter, prefetcher } = await setup()
+    c.exit()
+    c.enter()
+    expect(nextChapter).toHaveBeenCalledTimes(1)
+    c.replace({ kind: 'images', chapter: { ...CHAPTER, pages: PAGES } })
+    expect(prefetcher.destroy).toHaveBeenCalledTimes(1)
+    expect(nextChapter).toHaveBeenCalledTimes(2)
   })
 })

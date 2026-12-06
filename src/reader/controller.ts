@@ -14,8 +14,12 @@
  * 「指給我看」產生新規則後以 `replace()` 換上新的偵測結果，再以 `notify()` 顯示頂部提示。
  * 節制預載見 src/preload/image-queue.ts：每次 `pagechange` 把目前頁之後的圖片交給預載佇列，
  * 預載取得的自然尺寸記在本次沉浸的頁面副本上，之後重建版面（切換模式）時就不必再量。
+ * 下一話預取見 src/preload/next-chapter.ts：每份偵測結果一個預取器（退出再進入不重來），
+ * 讀到本話尾聲（分頁模式最後 3 頁、條漫進度 ≥ 80%）時觸發，狀態變化在 `.cf-viewport` 發出 `nextchapterchange`。
  */
 
+import { genericAdapter } from '@/src/adapters/generic'
+import type { SiteAdapter } from '@/src/adapters/types'
 import type { ActionResponse } from '@/src/core/messages'
 import { DEFAULT_SETTINGS, PRELOAD_COUNT_RANGE, type Settings } from '@/src/core/settings-schema'
 import {
@@ -25,6 +29,14 @@ import {
 import type { DetectResult, ReaderMode } from '@/src/core/types'
 import { readerCanvases } from '@/src/engine/canvas-detect'
 import { createPreloadQueue } from '@/src/preload/image-queue'
+import {
+  createNextChapterPrefetcher,
+  NEXT_CHAPTER_EVENT,
+  scrollProgress,
+  shouldPrefetch,
+  type NextChapterPrefetcher,
+  type NextChapterStatus,
+} from '@/src/preload/next-chapter'
 import { enterDegraded } from './degrade'
 import { createHud, type Hud } from './hud'
 import type { Keyboard } from './keyboard'
@@ -54,6 +66,8 @@ export interface ReaderController {
   readonly layout: Layout | null
   /** 目前套用中的設定；讀取設定完成前與降級模式中為 null。 */
   readonly settings: Settings | null
+  /** 下一話與預取狀態；沒有下一話時為 null。 */
+  readonly nextChapter: NextChapterStatus | null
   /** 執行翻頁或捲動；沒有可操作的版面時回傳 false（按鍵交還給網頁）。 */
   navigate(action: NavAction, options?: NavigateOptions): boolean
   enter(): ActionResponse
@@ -81,6 +95,11 @@ export interface ControllerOptions {
   zoom?: typeof createZoom
   hud?: typeof createHud
   preload?: typeof createPreloadQueue
+  /** 預取下一話用：適配器的 HTML 解析（沒有時用通用引擎）與圖片預載方式。 */
+  adapter?: Pick<SiteAdapter, 'parseChapterHtml' | 'preloadReferrer'>
+  /** 目前頁網址，下一話必須與它同源才預取；預設為 `doc.location.href`。 */
+  url?: string
+  nextChapter?: typeof createNextChapterPrefetcher
 }
 
 /** 依閱讀模式建立版面。 */
@@ -126,6 +145,9 @@ export function createController(
     zoom: createZoomFor = createZoom,
     hud: createHudFor = createHud,
     preload: createPreload = createPreloadQueue,
+    adapter = genericAdapter,
+    url = doc.location.href,
+    nextChapter: createNextChapter = createNextChapterPrefetcher,
   }: ControllerOptions = {},
 ): ReaderController {
   interface Session {
@@ -134,6 +156,8 @@ export function createController(
     settings: Settings | null
     navigate(action: NavAction, repeat: boolean): boolean
     notify(text: string): boolean
+    /** 下一話預取狀態改變。 */
+    nextChapterChanged(status: NextChapterStatus): void
     /** 卸下並還原原站。 */
     end(): void
   }
@@ -141,6 +165,25 @@ export function createController(
   let session: Session | null = null
   let result = initialResult
   let purifySelectors = initialPurifySelectors
+  const parseNext = adapter.parseChapterHtml ?? genericAdapter.parseChapterHtml!
+
+  /** 每份偵測結果一個預取器：退出再進入沿用，不重複預取。 */
+  function prefetcherFor(next: DetectResult): NextChapterPrefetcher {
+    const nextUrl =
+      next.kind === 'images'
+        ? next.chapter.nextUrl
+        : next.kind === 'canvas'
+          ? next.nextUrl
+          : undefined
+    return createNextChapter({
+      currentUrl: url,
+      ...(nextUrl && { nextUrl }),
+      parse: (html, base) => parseNext.call(adapter, html, base),
+      ...(adapter.preloadReferrer && { preloadReferrer: adapter.preloadReferrer }),
+      onChange: (status) => session?.nextChapterChanged(status),
+    })
+  }
+  let prefetcher = prefetcherFor(result)
 
   const controller: ReaderController = {
     get result() {
@@ -157,6 +200,9 @@ export function createController(
     },
     get settings() {
       return session?.settings ?? null
+    },
+    get nextChapter() {
+      return prefetcher.status
     },
     navigate(action, { repeat = false } = {}) {
       return session?.navigate(action, repeat) ?? false
@@ -191,6 +237,18 @@ export function createController(
             },
           })
 
+          /** 讀到本話尾聲時預取下一話（預取器本身只會執行一次）。 */
+          function maybePrefetch(shown: readonly number[]): void {
+            if (!applied || !current.layout) return
+            const trigger = shouldPrefetch({
+              mode: applied.mode,
+              shown,
+              total: pages.length,
+              progress: scrollProgress(reader.viewport),
+            })
+            if (trigger) prefetcher.prefetch(applied.preloadCount)
+          }
+
           /** 目前頁之後的圖片交給預載佇列；先多給到上限張數，之後調高 `preloadCount` 時不必等翻頁。 */
           function onPageChange(event: Event): void {
             const shown = (event as PageChangeEvent).detail.pages
@@ -199,8 +257,15 @@ export function createController(
             preload.setWindow(
               pages.slice(after, after + PRELOAD_COUNT_RANGE.max).map((page) => page.src),
             )
+            maybePrefetch(shown)
           }
           reader.viewport.addEventListener(PAGE_CHANGE_EVENT, onPageChange)
+
+          /** 條漫的捲動進度不一定伴隨換頁（最後一頁很長時），捲動時也檢查。 */
+          function onScroll(): void {
+            if (applied?.mode === 'strip') maybePrefetch(current.layout?.currentPage() ?? [])
+          }
+          reader.viewport.addEventListener('scroll', onScroll, { passive: true })
 
           function hideHint(): void {
             for (const timer of hintTimers) clearTimeout(timer)
@@ -325,10 +390,14 @@ export function createController(
               else pendingNotice = text
               return true
             },
+            nextChapterChanged(status) {
+              reader.viewport.dispatchEvent(new CustomEvent(NEXT_CHAPTER_EVENT, { detail: status }))
+            },
             end() {
               hideHint()
               unsubscribe()
               reader.viewport.removeEventListener(PAGE_CHANGE_EVENT, onPageChange)
+              reader.viewport.removeEventListener('scroll', onScroll)
               preload.destroy()
               hud?.destroy()
               hud = null
@@ -367,6 +436,7 @@ export function createController(
             settings: null,
             navigate: () => false,
             notify: () => false,
+            nextChapterChanged: () => {},
             end() {
               unsubscribe()
               handle.exit()
@@ -394,6 +464,8 @@ export function createController(
       controller.exit()
       result = next
       if (nextPurifySelectors) purifySelectors = nextPurifySelectors
+      prefetcher.destroy()
+      prefetcher = prefetcherFor(next)
     },
     notify(text) {
       return session?.notify(text) ?? false

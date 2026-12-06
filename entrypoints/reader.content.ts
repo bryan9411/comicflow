@@ -45,7 +45,7 @@ export default defineContentScript({
       )
     const controller = detection.then(({ result, adapter }) => {
       console.info('[ComicFlow] detect', adapter.id, result)
-      return createController(result, { purifySelectors: adapter.purifySelectors ?? [] })
+      return createController(result, { purifySelectors: adapter.purifySelectors ?? [], adapter })
     })
 
     let picker: Picker | null = null
@@ -128,7 +128,15 @@ export default defineContentScript({
     )
 
     onMessage({
-      GET_STATUS: async () => ({ ...statusOf(await detection), active: (await controller).active }),
+      GET_STATUS: async () => {
+        const reader = await controller
+        const { nextChapter } = reader
+        return {
+          ...statusOf(await detection),
+          active: reader.active,
+          ...(nextChapter && { nextChapter }),
+        }
+      },
       ENTER_READER: async () => enter(await controller),
       EXIT_READER: async () => (await controller).exit(),
       START_PICKER: async () => pick(await controller),
