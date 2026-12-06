@@ -144,6 +144,94 @@ p {
   border-top: 1px solid var(--cf-outline-variant);
 }
 
+/* ── 下一話卡片（預覽稿 03「預載換話不漏記」）：小點灰＝尚未就緒，琥珀＝已預載可秒開 ── */
+.next-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cf-gutter-sm);
+  padding: var(--cf-gutter-md);
+  border: 1px solid var(--cf-outline-variant);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-container);
+}
+.next-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-gutter-sm);
+}
+.next-card__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--cf-radius-full);
+  background: var(--cf-outline);
+  transition: background-color var(--cf-dur-state) var(--cf-ease-state);
+}
+.next-card[data-ready] .next-card__dot {
+  background: var(--cf-accent);
+}
+.next-card__title {
+  color: var(--cf-on-surface);
+  font: var(--cf-type-title-sm);
+  letter-spacing: var(--cf-tracking-title-sm);
+}
+.next-card__keep {
+  /* 標題放不下一行時在「·」後換行，不把「就緒」單獨擠到第二行 */
+  white-space: nowrap;
+}
+.next-card__body {
+  color: var(--cf-on-surface-variant);
+  font: var(--cf-type-body-sm);
+  letter-spacing: var(--cf-tracking-body-sm);
+}
+.next-card__num {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.next-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cf-gutter-sm);
+  margin-top: var(--cf-gutter-xs);
+  padding: var(--cf-gutter-sm) var(--cf-gutter-lg);
+  border: 0;
+  border-radius: var(--cf-radius);
+  background: var(--cf-primary-container);
+  color: var(--cf-on-primary-container);
+  font: var(--cf-type-label-lg);
+  letter-spacing: var(--cf-tracking-label-lg);
+  cursor: pointer;
+  transition: filter var(--cf-dur-state) var(--cf-ease-state);
+}
+.next-card__btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.next-card__btn:focus-visible {
+  outline: var(--cf-focus-ring);
+  outline-offset: var(--cf-focus-offset);
+}
+/* 已是最新一話：退成中性灰，不像可按的主按鈕 */
+.next-card__btn:disabled {
+  background: var(--cf-surface-container-high);
+  color: var(--cf-on-surface-variant);
+  cursor: default;
+}
+.next-card__btn svg {
+  flex-shrink: 0;
+}
+.next-card__error {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-gutter-xs);
+  color: var(--cf-accent);
+  font: var(--cf-type-label-sm);
+  letter-spacing: var(--cf-tracking-label-sm);
+}
+.next-card__error svg {
+  flex-shrink: 0;
+}
+
 /* ── 網站狀態卡片（預覽稿 04「單站記憶」） ── */
 .site-card {
   display: flex;

@@ -5,6 +5,8 @@ import {
   createHud,
   formatBadgePages,
   formatChapterLabel,
+  formatJumpLabel,
+  formatNextReady,
   formatPageLabel,
   HUD_IDLE_DELAY,
   HUD_ZONE_HEIGHT,
@@ -12,8 +14,10 @@ import {
   modePrefix,
   splitDigits,
   type Hud,
+  type HudOptions,
 } from '@/src/reader/hud'
 import { PAGE_CHANGE_EVENT } from '@/src/reader/layouts/types'
+import { NEXT_CHAPTER_EVENT, type NextChapterStatus } from '@/src/preload/next-chapter'
 
 describe('formatPageLabel', () => {
   it('單頁顯示一個頁碼（從 1 起）', () => {
@@ -86,6 +90,19 @@ describe('splitDigits', () => {
   })
 })
 
+describe('下一話文字', () => {
+  it('就緒提示用話數，沒有話數時為「下一話」', () => {
+    expect(formatNextReady({ label: '第 353 話' })).toBe('第 353 話就緒')
+    expect(formatNextReady({})).toBe('下一話就緒')
+  })
+
+  it('換話按鈕：就緒時「秒開跳轉」，其他狀態「前往」', () => {
+    expect(formatJumpLabel({ label: '第 353 話', state: 'ready' })).toBe('秒開跳轉第 353 話')
+    expect(formatJumpLabel({ label: '第 353 話', state: 'failed' })).toBe('前往第 353 話')
+    expect(formatJumpLabel({ state: 'idle' })).toBe('前往下一話')
+  })
+})
+
 describe('inHudZone', () => {
   it('視窗下方 160px 內才算', () => {
     expect(inHudZone(1000 - HUD_ZONE_HEIGHT, 1000)).toBe(true)
@@ -110,8 +127,16 @@ describe('createHud', () => {
   let hud: Hud | null = null
   const onNavigate = vi.fn()
 
-  function setup(settings: Partial<Settings> = {}): Hud {
-    hud = createHud(viewport, CHAPTER, { ...DEFAULT_SETTINGS, ...settings }, { onNavigate })
+  function setup(
+    settings: Partial<Settings> = {},
+    options: Omit<HudOptions, 'onNavigate'> = {},
+  ): Hud {
+    hud = createHud(
+      viewport,
+      CHAPTER,
+      { ...DEFAULT_SETTINGS, ...settings },
+      { onNavigate, ...options },
+    )
     return hud
   }
 
@@ -126,7 +151,7 @@ describe('createHud', () => {
   const bottom = () => window.innerHeight - 10
   const top = () => 10
   const text = (selector: string) => hud!.element.querySelector(selector)!.textContent
-  const buttons = () => [...hud!.element.querySelectorAll('button')]
+  const buttons = () => [...hud!.element.querySelectorAll<HTMLButtonElement>('.cf-hud-btn')]
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -309,6 +334,105 @@ describe('createHud', () => {
     })
   })
 
+  describe('下一話', () => {
+    const NEXT: NextChapterStatus = {
+      url: 'https://example.com/353',
+      label: '第 353 話',
+      state: 'prefetching',
+    }
+    const LAST = CHAPTER.pages.length - 1
+    const ready = () => hud!.element.querySelector<HTMLElement>('.cf-hud-ready')!
+    const jump = () => hud!.element.querySelector<HTMLButtonElement>('.cf-hud-jump')!
+
+    function nextChange(status: NextChapterStatus): void {
+      viewport.dispatchEvent(new CustomEvent(NEXT_CHAPTER_EVENT, { detail: status }))
+    }
+
+    it('預取完成才顯示就緒提示，話數數字用等寬字', () => {
+      setup({}, { nextChapter: NEXT })
+      pageChange([10])
+      expect(ready().hidden).toBe(true)
+      nextChange({ ...NEXT, state: 'ready' })
+      expect(ready().hidden).toBe(false)
+      expect(ready().textContent).toBe('第 353 話就緒')
+      expect(ready().querySelector('.cf-mono')!.textContent).toBe('353')
+      expect(ready().querySelector('.cf-hud-dot')).not.toBeNull()
+    })
+
+    it('預取失敗不顯示就緒提示', () => {
+      setup({}, { nextChapter: { ...NEXT, state: 'ready' } })
+      nextChange({ ...NEXT, state: 'failed' })
+      expect(ready().hidden).toBe(true)
+    })
+
+    it('建立時已就緒（退出再進入、切換模式）直接顯示', () => {
+      setup({}, { nextChapter: { ...NEXT, state: 'ready' } })
+      expect(ready().hidden).toBe(false)
+    })
+
+    it('最後一頁才顯示換話按鈕，點擊呼叫 onNextChapter', () => {
+      const onNextChapter = vi.fn()
+      setup({}, { nextChapter: { ...NEXT, state: 'ready' }, onNextChapter })
+      pageChange([LAST - 1])
+      expect(jump().hidden).toBe(true)
+      pageChange([LAST])
+      expect(jump().hidden).toBe(false)
+      expect(jump().textContent).toBe('秒開跳轉第 353 話')
+      // 按鈕本身已表示就緒，不重複顯示就緒文字
+      expect(ready().hidden).toBe(true)
+      jump().click()
+      expect(onNextChapter).toHaveBeenCalledTimes(1)
+      pageChange([LAST - 1])
+      expect(jump().hidden).toBe(true)
+      expect(ready().hidden).toBe(false)
+    })
+
+    it('雙頁並排包含最後一頁也算', () => {
+      setup({ mode: 'spread' }, { nextChapter: NEXT })
+      pageChange([LAST - 1, LAST])
+      expect(jump().hidden).toBe(false)
+    })
+
+    it('尚未就緒時按鈕為「前往」且不帶琥珀點', () => {
+      setup({}, { nextChapter: { ...NEXT, state: 'failed' } })
+      pageChange([LAST])
+      expect(jump().textContent).toBe('前往第 353 話')
+      expect(jump().querySelector<HTMLElement>('.cf-hud-dot')!.hidden).toBe(true)
+    })
+
+    it('沒有下一話時最後一頁不顯示按鈕', () => {
+      setup()
+      pageChange([LAST])
+      expect(jump().hidden).toBe(true)
+      expect(ready().hidden).toBe(true)
+    })
+
+    it('到最後一頁時淡入並固定顯示，離開後恢復自動淡出', () => {
+      setup({}, { nextChapter: NEXT })
+      vi.advanceTimersByTime(HUD_IDLE_DELAY)
+      expect(hud!.visible).toBe(false)
+      pageChange([LAST])
+      expect(hud!.visible).toBe(true)
+      vi.advanceTimersByTime(HUD_IDLE_DELAY * 2)
+      moveMouse(top())
+      expect(hud!.visible).toBe(true)
+      pageChange([LAST - 1])
+      expect(hud!.visible).toBe(true)
+      vi.advanceTimersByTime(HUD_IDLE_DELAY)
+      expect(hud!.visible).toBe(false)
+    })
+
+    it('停在最後一頁時才拿到下一話，也會淡入', () => {
+      setup()
+      pageChange([LAST])
+      vi.advanceTimersByTime(HUD_IDLE_DELAY)
+      expect(hud!.visible).toBe(false)
+      nextChange({ ...NEXT, state: 'ready' })
+      expect(hud!.visible).toBe(true)
+      expect(jump().hidden).toBe(false)
+    })
+  })
+
   it('destroy 移除元素與監聽', () => {
     setup()
     const el = hud!.element
@@ -317,6 +441,7 @@ describe('createHud', () => {
     expect(el.isConnected).toBe(false)
     expect(container.querySelector('style')).toBeNull()
     pageChange([3]) // 不應拋錯
+    viewport.dispatchEvent(new CustomEvent(NEXT_CHAPTER_EVENT, { detail: { url: 'x', state: 'ready' } }))
     vi.advanceTimersByTime(HUD_IDLE_DELAY)
   })
 })

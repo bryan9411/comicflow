@@ -4,6 +4,7 @@ import { useTabStatus, type TabError } from '@/src/popup/useTabStatus'
 import { Toggle } from '@/src/ui/components/Toggle'
 import { Close, MenuBook, Warning } from '@/src/ui/icons'
 import { LayoutSettings } from './LayoutSettings'
+import { NextChapterCard } from './NextChapterCard'
 import { SiteCard, hostOf } from './SiteCard'
 import { SiteTools } from './SiteTools'
 
@@ -101,6 +102,9 @@ export function App() {
             disabled={loading || !status || status.detect === 'none'}
             onChange={setActive}
           />
+          {tabId !== null && !loading && status && status.detect !== 'none' && (
+            <NextChapterCard tabId={tabId} next={status.nextChapter} />
+          )}
           {settings && <LayoutSettings settings={settings} onChange={update} />}
           {origin && !loading && (
             <SiteCard

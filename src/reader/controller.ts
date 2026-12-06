@@ -381,6 +381,8 @@ export function createController(
             else {
               hud = createHudFor(reader.viewport, chapter, settings, {
                 onNavigate: (action) => navigate(action, false),
+                nextChapter: prefetcher.status,
+                onNextChapter: () => controller.goToNextChapter(),
               })
             }
             current.layout = createLayout(settings.mode, reader.viewport)

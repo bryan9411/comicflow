@@ -120,6 +120,70 @@
   font-weight: 500;
 }
 
+/* 下一話就緒：頁數右側一個琥珀金小點＋話數，比頁數低一階，不搶進度的視線 */
+.cf-hud-ready {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cf-hud-muted);
+}
+
+.cf-hud-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--cf-accent);
+}
+
+/* 最後一頁的換話按鈕：HUD 上唯一的實心緋紅，與兩側灰色翻頁鈕區分 */
+.cf-hud-jump {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--cf-hud-btn-hover);
+  color: var(--cf-hud-on-btn-hover);
+  font: inherit;
+  cursor: pointer;
+  transition: filter 120ms ease-out;
+}
+
+.cf-hud-jump:hover {
+  filter: brightness(1.12);
+}
+
+.cf-hud-jump:focus-visible {
+  outline: 2px solid var(--cf-focus);
+  outline-offset: 2px;
+}
+
+.cf-hud-jump > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 緋紅底上的琥珀點加一圈淡色描邊，才看得出輪廓 */
+.cf-hud-jump > .cf-hud-dot {
+  box-shadow: 0 0 0 1.5px rgb(255 250 249 / 0.85);
+}
+
+.cf-hud-ready[hidden],
+.cf-hud-jump[hidden],
+.cf-hud-dot[hidden] {
+  display: none;
+}
+
 /* 條漫右上角常駐頁碼：小、低調、不攔截點擊與捲動 */
 .cf-badge {
   position: absolute;
@@ -148,7 +212,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cf-hud,
-  .cf-hud-btn {
+  .cf-hud-btn,
+  .cf-hud-jump {
     transition: none;
   }
 }
