@@ -32,7 +32,7 @@ Chrome 線上漫畫純淨閱讀擴充套件（Manifest V3）：點擊授權後�
   - `Extensions.triggerAction`（`targetId` 要用 `type: 'tab'` 的 target）模擬點擊工具列圖示，會開啟 Popup 並給予 activeTab。
   - 頁面、Popup、Service Worker 各自 `Target.attachToTarget({ flatten: true })` 後 `Runtime.enable` 收集 Console；`Network.enable` 看快取命中（`fromDiskCache`、`fromPrefetchCache`）。
   - 內容腳本的指令在 `auxData.type === 'isolated'` 的執行環境中用 `Runtime.evaluate` 執行；點擊 Popup 元素時加 `userGesture: true`。
-  - 測試腳本放在暫存資料夾，不加入專案（Playwright 在 6-1-01 才導入）。
+  - 測試腳本放在暫存資料夾，不加入專案（不導入 Playwright）。
 - **網頁本身的觀察**（不需要擴充套件時）：可用 Claude in Chrome 在使用者的 Chrome 中操作。
 - **已知做不到、需要使用者的情況**：
   - Chrome 的權限對話框（`permissions.request`）在無頭模式無法回應。先用暫存的測試版 manifest（預先加上該網站的 `host_permissions`）驗證後續流程，並在回報中說明對話框本身沒有實測。
@@ -99,7 +99,7 @@ src/
   reader/                閱讀器（掛載、純淨化、版面、快捷鍵、放大、HUD、指給我看）
   preload/               圖片預載佇列、下一話預取與換話
   ui/                    設計 token、圖示、Popup 共用元件
-tests/                   Vitest 單元測試、fixtures、e2e（Playwright）
+tests/                   Vitest 單元測試、fixtures
 dev/fixtures/            手動驗證用的本機測試頁
 docs/                    規格、狀態、切片、設計
 ```
@@ -113,5 +113,4 @@ docs/                    規格、狀態、切片、設計
 | `pnpm build` | 建置到 `.output/chrome-mv3/` | 1-1-01 後 |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | 檢查與單元測試 | 1-1-02 後 |
 | `pnpm dev:fixtures` | 在 `http://localhost:5174` 提供 `dev/fixtures/` 測試頁 | 2-2-04 後 |
-| `pnpm test:e2e` | Playwright 端對端測試 | 6-1-01 後 |
 | `pnpm zip` | 打包上架用 zip | 6-2-03 後 |

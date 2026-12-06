@@ -1,7 +1,7 @@
 # slice-6-2 上架準備
 
 > 階段：slice-6 品質與上架
-> 上一個子切片：slice-6-1 端對端測試｜下一個子切片：slice-7 後續擴充（大綱）
+> 上一個子切片：slice-5-2 下一話預取與換話｜下一個子切片：slice-7 後續擴充（大綱）
 
 ## 目標
 
@@ -42,9 +42,9 @@
 - **預計檔案**（4）：`package.json`、`wxt.config.ts`、`CHANGELOG.md`、`README.md`
 - **實作重點**：
   - 版本 `1.0.0`；`wxt.config.ts` 設定 `minimum_chrome_version: '116'`（`chrome.scripting.registerContentScripts` 的 `persistAcrossSessions`、`world: 'MAIN'` 等 API 均可用）、`homepage_url`（使用者提供的專案網址，沒有就省略）。
-  - script `zip`：`wxt zip`；確認 zip 不含 source map 與 `e2e` 設定。
+  - script `zip`：`wxt zip`；確認 zip 不含 source map。
   - `CHANGELOG.md` 記錄 1.0.0 功能；`README.md` 補上安裝、使用方式、隱私說明連結。
-- **驗證**：`pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm zip` 全部通過；解壓 zip 檢查 manifest 權限只有 `activeTab`、`scripting`、`storage` 與 `optional_host_permissions`。
+- **驗證**：`pnpm lint && pnpm typecheck && pnpm test && pnpm zip` 全部通過；解壓 zip 檢查 manifest 權限只有 `activeTab`、`scripting`、`storage` 與 `optional_host_permissions`。
 
 ### 👤 6-2-H1 申請 Chrome Web Store 開發者帳號並公開隱私權政策
 - 到 Chrome Web Store 開發人員資訊主頁註冊開發者帳號（一次性註冊費 US$5，需自行付款與驗證身分）。
