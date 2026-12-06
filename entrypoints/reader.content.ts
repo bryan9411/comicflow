@@ -5,6 +5,7 @@ import { getRule } from '@/src/core/site-registry'
 import { DEFAULT_SETTINGS } from '@/src/core/settings-schema'
 import { loadSettings } from '@/src/core/settings-store'
 import { forceCapture } from '@/src/engine/force-capture'
+import { takeResume } from '@/src/preload/chapter-switch'
 import { bindImmersiveKeys, createController, type ReaderController } from '@/src/reader/controller'
 import { bindNavigationKeys, createKeyboard } from '@/src/reader/keyboard'
 import { startPicker, type Picker, type PickResult } from '@/src/reader/picker'
@@ -32,6 +33,10 @@ export default defineContentScript({
     }
     window.__comicflowInjected = true
     console.info(`[ComicFlow] reader injected via ${source}`)
+
+    /** 由閱讀器換話跳轉而來（60 秒內的換話標記）：不論「自動進入」設定都直接進入。 */
+    const resume = takeResume(sessionStorageOrNull())
+    if (resume) console.info(`[ComicFlow] resume after chapter switch (${resume.mode ?? 'reader'})`)
 
     const url = new URL(location.href)
     /** 目前的偵測；「指給我看」存下新規則後換成重新偵測的結果。 */
@@ -119,9 +124,11 @@ export default defineContentScript({
         })
         bindNavigationKeys(keyboard, reader)
         window.__comicflowEnter = () => void enter(reader)
-        // 從 Popup 注入時一律進入；記住網站的自動載入依「自動進入」設定
+        // 從 Popup 注入或換話跳轉而來時一律進入；記住網站的自動載入依「自動進入」設定
         const autoEnter =
-          source === 'popup' || (await loadSettings().catch(() => DEFAULT_SETTINGS)).autoEnter
+          source === 'popup' ||
+          resume !== null ||
+          (await loadSettings().catch(() => DEFAULT_SETTINGS)).autoEnter
         if (autoEnter && !picker) reader.enter()
       },
       (error: unknown) => console.error('[ComicFlow] detect failed', error),
@@ -141,9 +148,18 @@ export default defineContentScript({
       EXIT_READER: async () => (await controller).exit(),
       START_PICKER: async () => pick(await controller),
       FORCE_CAPTURE: async () => capture(await controller),
+      GO_NEXT_CHAPTER: async () => (await controller).goToNextChapter(),
     })
   },
 })
+
+function sessionStorageOrNull(): Storage | null {
+  try {
+    return sessionStorage
+  } catch {
+    return null // 網站停用儲存空間時讀取會丟錯
+  }
+}
 
 function statusOf({ result, adapter }: Detection): StatusResponse {
   const base = { injected: true, active: false, adapterName: adapter.name } as const

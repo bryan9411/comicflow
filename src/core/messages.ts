@@ -10,6 +10,8 @@ export type ReaderRequest =
   /** 指給我看 */
   | { type: 'START_PICKER' }
   | { type: 'FORCE_CAPTURE' }
+  /** 跳轉到下一話（Popup 的「秒開跳轉」）。 */
+  | { type: 'GO_NEXT_CHAPTER' }
 
 export type ReaderMessageType = ReaderRequest['type']
 
@@ -41,6 +43,7 @@ export interface ResponseMap {
   EXIT_READER: ActionResponse
   START_PICKER: ActionResponse
   FORCE_CAPTURE: ActionResponse
+  GO_NEXT_CHAPTER: ActionResponse
 }
 
 /** 分頁中沒有內容腳本（尚未注入或無法注入）。 */
@@ -59,6 +62,7 @@ const MESSAGE_TYPES: readonly ReaderMessageType[] = [
   'EXIT_READER',
   'START_PICKER',
   'FORCE_CAPTURE',
+  'GO_NEXT_CHAPTER',
 ]
 
 export function isReaderRequest(value: unknown): value is ReaderRequest {
@@ -126,4 +130,36 @@ export function onMessage(handlers: ReaderHandlers): () => void {
   }
   browser.runtime.onMessage.addListener(listener)
   return () => browser.runtime.onMessage.removeListener(listener)
+}
+
+/**
+ * 內容腳本送給背景腳本的訊息。
+ * `CHAPTER_SWITCH`：即將以 `location.assign(url)` 換話，未記住的網站由背景腳本在新頁面載入完成時重新注入。
+ */
+export type BackgroundRequest = { type: 'CHAPTER_SWITCH'; url: string }
+
+export interface BackgroundResponseMap {
+  /** `reinject`：背景腳本是否會在新頁面重新注入（已記住的網站由註冊的內容腳本自行進入）。 */
+  CHAPTER_SWITCH: { reinject: boolean }
+}
+
+export function isBackgroundRequest(value: unknown): value is BackgroundRequest {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { type?: unknown }).type === 'CHAPTER_SWITCH' &&
+    typeof (value as { url?: unknown }).url === 'string'
+  )
+}
+
+/** 送訊息給背景腳本；沒有接收端時回傳 `undefined` 而不是丟錯。 */
+export async function sendToBackground<T extends BackgroundRequest['type']>(
+  msg: Extract<BackgroundRequest, { type: T }>,
+): Promise<BackgroundResponseMap[T] | undefined> {
+  try {
+    return (await browser.runtime.sendMessage(msg)) as BackgroundResponseMap[T] | undefined
+  } catch (error) {
+    if (isNoReceiverError(error)) return undefined
+    throw error
+  }
 }

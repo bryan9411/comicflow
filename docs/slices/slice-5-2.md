@@ -39,21 +39,30 @@
   - 狀態：`idle → prefetching → ready | failed`；至少一張圖預載成功才是 `ready`。透過事件通知 HUD 與 `GET_STATUS`（新增 `nextChapter?: { label?: string; url: string; state }`）。`failed` 時仍保留 `url`，換話照常可用。
 - **驗證**：`pnpm test`（觸發條件、同源檢查、依 `preloadReferrer` 選擇預載方式、狀態轉換，`fetch`／`Image` 用 mock）。
 
-### 5-2-02 feat: 實際網址換話與自動重新進入
+### 5-2-02a feat: 實際網址換話與換話後自動進入
 - **UI**：否
-- **預計檔案**（8）：`src/preload/chapter-switch.ts`、`src/reader/controller.ts`、`entrypoints/reader.content.ts`、`src/core/messages.ts`、`src/core/reinject.ts`、`entrypoints/background.ts`、`tests/preload/chapter-switch.test.ts`、`tests/core/reinject.test.ts`
+- **預計檔案**（6）：`src/preload/chapter-switch.ts`、`src/reader/controller.ts`、`entrypoints/reader.content.ts`、`src/core/messages.ts`、`tests/preload/chapter-switch.test.ts`、`tests/reader/navigation.test.ts`
 - **實作重點**（依 001 第 1 節）：
-  - `goToNextChapter()`：在頁面 `sessionStorage` 寫入 `comicflow:resume = { mode, from: location.href, at: Date.now() }` → 送 `CHAPTER_SWITCH` 給背景腳本（等回應最多 300 ms，逾時照樣跳轉）→ `location.assign(nextUrl)`。**不得**用 `history.pushState` 或在同一頁載入下一話內容。
+  - `goToNextChapter()`：在頁面 `sessionStorage` 寫入 `comicflow:resume = { mode, from: location.href, at: Date.now() }` → 送 `CHAPTER_SWITCH` 給背景腳本（等回應最多 300 ms，逾時或沒有接收端照樣跳轉）→ `location.assign(nextUrl)`。**不得**用 `history.pushState` 或在同一頁載入下一話內容。換話進行中再按不重複觸發。
+  - 新頁面的內容腳本（註冊注入或背景注入都一樣）：若 `comicflow:resume` 存在且 60 秒內，略過 `autoEnter` 判斷，以相同模式直接進入閱讀器並清除該鍵；過期的標記直接清除。
+  - 3-4-01 的 `chapterend` 事件改為呼叫 `goToNextChapter()`；沒有下一話時提示「已是最新一話」（取代「已是本話最後一頁」）。
+  - 新增訊息 `GO_NEXT_CHAPTER`（Popup → 內容腳本）與 `CHAPTER_SWITCH`（內容腳本 → 背景，背景端在 5-2-02b 接上）。
+- **驗證**：
+  - `pnpm test`：resume 標記寫入、讀取後清除與過期判斷、無下一話時不跳轉、背景逾時或沒有接收端仍跳轉；最後一頁按下一頁呼叫換話、無下一話時提示「已是最新一話」。
+  - 實機（Claude 以 CDP 載入擴充套件）：**已記住**（測試版 manifest 預先加上 `host_permissions`）的 fixture 與漫畫人上各跳轉一次，自動進入閱讀器且模式不變，頁面 Console 只出現一次注入。
+
+### 5-2-02b feat: 未記住網站換話後由背景腳本重新注入
+- **UI**：否
+- **預計檔案**（3）：`src/core/reinject.ts`、`entrypoints/background.ts`、`tests/core/reinject.test.ts`
+- **實作重點**（依 001 第 1 節）：
   - `src/core/reinject.ts`（背景腳本用，`fakeBrowser` 測試）：
     - 收到 `CHAPTER_SWITCH`：該來源已記住（有網站權限）就不做事；否則把 `{ tabId, origin, at }` 存進 `chrome.storage.session`（service worker 可能在跳轉期間被終止，不能只放記憶體）。
     - `tabs.onUpdated` 中該分頁 `status: 'complete'` 且紀錄在 60 秒內：移除紀錄 → 用 4-1-02 的 `injectReader(tabId)` 注入。失敗（跨網域、activeTab 已收回）靜默放棄並 `console.info` 一行。超過 60 秒的紀錄直接丟棄。
     - `tabs.onRemoved` 時移除該分頁紀錄。
-  - 新頁面的內容腳本（註冊注入或背景注入都一樣）：若 `comicflow:resume` 存在且 60 秒內，略過 `autoEnter` 判斷，以相同模式直接進入閱讀器並清除該鍵；過期的標記直接清除。
-  - 3-4-01 的 `chapterend` 事件改為呼叫 `goToNextChapter()`；沒有下一話時提示「已是最新一話」。
-  - 新增訊息 `GO_NEXT_CHAPTER`（Popup 用）與 `CHAPTER_SWITCH`（內容腳本 → 背景）。
+  - `background.ts` 在頂層註冊上述監聽。
 - **驗證**：
-  - `pnpm test`：resume 標記寫入與過期判斷、無下一話時不跳轉；`reinject` 的已記住不登記、未記住登記後於 `complete` 注入、逾時丟棄、分頁關閉清除。
-  - 實機（Claude 以 CDP 載入擴充套件）：在 fixture 兩話之間與漫畫人上各跳轉一次，**未記住**與**已記住**兩種情況都自動進入閱讀器且模式不變，頁面 Console 只出現一次注入（沒有重複注入）。
+  - `pnpm test`：`reinject` 的已記住不登記、未記住登記後於 `complete` 注入、逾時丟棄、分頁關閉清除。
+  - 實機（Claude 以 CDP 載入擴充套件）：**未記住**的 fixture 與漫畫人上各跳轉一次，同一分頁自動進入閱讀器且模式不變，頁面 Console 只出現一次注入（沒有重複注入）。
 
 ### 5-2-03 feat: HUD 下一話就緒提示與換話按鈕
 - **UI**：是

@@ -8,7 +8,8 @@
  * 退出時只卸下（還原原站），保留偵測結果；再次進入直接重來，不重新偵測。
  *
  * 翻頁與捲動快捷鍵經 `navigate()` 執行（對應表見 navigation.ts）；
- * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend`，並提示「已是本話最後一頁」。
+ * 在最後一頁按「下一頁」時於 `.cf-viewport` 發出 `chapterend` 並換話（見 src/preload/chapter-switch.ts，
+ * 以 `location.assign` 實際跳轉）；沒有下一話時提示「已是最新一話」。
  * Alt＋滾輪局部放大見 zoom.ts；翻頁、重建版面、套用設定時還原為 1 倍。
  * 底部 HUD 見 hud.ts：版面建立時掛上，按翻頁鍵時淡入。
  * 「指給我看」產生新規則後以 `replace()` 換上新的偵測結果，再以 `notify()` 顯示頂部提示。
@@ -28,6 +29,7 @@ import {
 } from '@/src/core/settings-store'
 import type { DetectResult, ReaderMode } from '@/src/core/types'
 import { readerCanvases } from '@/src/engine/canvas-detect'
+import { goToNextChapter } from '@/src/preload/chapter-switch'
 import { createPreloadQueue } from '@/src/preload/image-queue'
 import {
   createNextChapterPrefetcher,
@@ -80,6 +82,11 @@ export interface ReaderController {
   replace(result: DetectResult, purifySelectors?: readonly string[]): void
   /** 在閱讀器頂部顯示一則短暫提示；不在閱讀版面中（未進入、降級模式）時回傳 false。 */
   notify(text: string): boolean
+  /**
+   * 以實際網址跳轉到下一話（不論是否在沉浸模式中）。沒有下一話時回傳
+   * `{ ok: false, reason: 'no-next-chapter' }`；換話進行中再呼叫不重複觸發。
+   */
+  goToNextChapter(): ActionResponse
 }
 
 export interface ControllerOptions {
@@ -100,6 +107,8 @@ export interface ControllerOptions {
   /** 目前頁網址，下一話必須與它同源才預取；預設為 `doc.location.href`。 */
   url?: string
   nextChapter?: typeof createNextChapterPrefetcher
+  /** 換話；預設寫入換話標記、通知背景腳本後 `location.assign`。 */
+  switchChapter?: (url: string, mode: ReaderMode | undefined) => Promise<ActionResponse>
 }
 
 /** 依閱讀模式建立版面。 */
@@ -116,6 +125,14 @@ export function createLayoutFor(mode: ReaderMode, viewport: HTMLElement): Layout
 
 function prefersReducedMotion(doc: Document): boolean {
   return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+function sessionStorageOf(doc: Document): Storage | null {
+  try {
+    return doc.defaultView?.sessionStorage ?? null
+  } catch {
+    return null // 網站停用儲存空間時讀取會丟錯
+  }
 }
 
 /** 是否已捲到底（內容不足一屏時也算）。 */
@@ -148,6 +165,13 @@ export function createController(
     adapter = genericAdapter,
     url = doc.location.href,
     nextChapter: createNextChapter = createNextChapterPrefetcher,
+    switchChapter = (nextUrl, mode) =>
+      goToNextChapter(nextUrl, {
+        mode,
+        from: doc.location.href,
+        storage: sessionStorageOf(doc),
+        assign: (target) => doc.location.assign(target),
+      }),
   }: ControllerOptions = {},
 ): ReaderController {
   interface Session {
@@ -184,6 +208,12 @@ export function createController(
     })
   }
   let prefetcher = prefetcherFor(result)
+
+  /** 換話進行中（等背景腳本回應、跳轉中）；從往返快取返回本頁時重設。 */
+  let switching = false
+  doc.defaultView?.addEventListener('pageshow', (event) => {
+    if (event.persisted) switching = false
+  })
 
   const controller: ReaderController = {
     get result() {
@@ -296,7 +326,14 @@ export function createController(
 
           function chapterEnd(): void {
             reader.viewport.dispatchEvent(new CustomEvent(CHAPTER_END_EVENT))
-            showHint('已是本話最後一頁')
+            const next = prefetcher.status
+            if (!next) {
+              showHint('已是最新一話')
+              return
+            }
+            if (switching) return
+            showHint(`前往${next.label ?? '下一話'}`)
+            controller.goToNextChapter()
           }
 
           function navigate(action: NavAction, repeat: boolean): boolean {
@@ -469,6 +506,22 @@ export function createController(
     },
     notify(text) {
       return session?.notify(text) ?? false
+    },
+    goToNextChapter() {
+      const next = prefetcher.status
+      if (!next) return { ok: false, reason: 'no-next-chapter' }
+      if (switching) return { ok: true }
+      switching = true
+      switchChapter(next.url, session?.settings?.mode).then(
+        (response) => {
+          if (!response.ok) switching = false
+        },
+        (error: unknown) => {
+          switching = false
+          console.error('[ComicFlow] 換話失敗', error)
+        },
+      )
+      return { ok: true }
     },
   }
   return controller

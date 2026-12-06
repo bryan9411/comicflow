@@ -4,6 +4,7 @@ import type { ChapterData, Direction, ReaderMode } from '@/src/core/types'
 import {
   CHAPTER_END_HINT_DURATION,
   createController,
+  type ControllerOptions,
   type ReaderController,
 } from '@/src/reader/controller'
 import { bindNavigationKeys, createKeyboard, type Keyboard } from '@/src/reader/keyboard'
@@ -121,10 +122,14 @@ function fakeLayout(): Layout & { visible: number[] } {
   return l
 }
 
-async function enter(settings: Partial<Settings>): Promise<void> {
+async function enter(
+  settings: Partial<Settings>,
+  { chapter = CHAPTER, ...options }: Partial<ControllerOptions> & { chapter?: ChapterData } = {},
+): Promise<void> {
   controller = createController(
-    { kind: 'images', chapter: CHAPTER },
+    { kind: 'images', chapter },
     {
+      ...options,
       mount: () => ({ host: {} as HTMLElement, viewport, destroy: vi.fn() }) as ReaderHandle,
       loadSettings: () => Promise.resolve({ ...DEFAULT_SETTINGS, ...settings }),
       subscribeSettings: () => () => {},
@@ -259,7 +264,7 @@ describe('本話最後一頁', () => {
     expect(layout.next).not.toHaveBeenCalled()
     expect(onEnd).toHaveBeenCalledTimes(1)
     const hint = viewport.querySelector('.cf-hint')
-    expect(hint?.textContent).toBe('已是本話最後一頁')
+    expect(hint?.textContent).toBe('已是最新一話')
 
     vi.advanceTimersByTime(CHAPTER_END_HINT_DURATION)
     expect(hint?.classList.contains('cf-hint--out')).toBe(true)
@@ -301,6 +306,51 @@ describe('本話最後一頁', () => {
     setScroll(4000)
     press('ArrowRight')
     expect(onEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('有下一話時在最後一頁按下一頁就換話，帶目前的閱讀模式；換話中再按不重複觸發', async () => {
+    const switchChapter = vi.fn(() => new Promise<never>(() => {}))
+    await enter(
+      { mode: 'single', direction: 'ltr' },
+      { chapter: { ...CHAPTER, nextUrl: 'https://example.com/6.html' }, switchChapter },
+    )
+    layout.visible = [4]
+    const onEnd = vi.fn()
+    viewport.addEventListener(CHAPTER_END_EVENT, onEnd)
+
+    press('ArrowRight')
+    expect(onEnd).toHaveBeenCalledTimes(1)
+    expect(switchChapter).toHaveBeenCalledExactlyOnceWith('https://example.com/6.html', 'single')
+    expect(viewport.querySelector('.cf-hint')?.textContent).toBe('前往下一話')
+
+    press('ArrowRight')
+    press('ArrowRight', { repeat: true })
+    expect(controller.goToNextChapter()).toEqual({ ok: true })
+    expect(switchChapter).toHaveBeenCalledTimes(1)
+  })
+
+  it('換話失敗後可以再試；長按的重複按鍵不換話', async () => {
+    const switchChapter = vi.fn(() => Promise.resolve({ ok: false, reason: 'error' }))
+    await enter(
+      { mode: 'strip' },
+      { chapter: { ...CHAPTER, nextUrl: 'https://example.com/6.html' }, switchChapter },
+    )
+    layout.visible = [4]
+    setScroll(4000)
+    press(' ', { repeat: true })
+    expect(switchChapter).not.toHaveBeenCalled()
+    press(' ')
+    expect(switchChapter).toHaveBeenCalledWith('https://example.com/6.html', 'strip')
+    await Promise.resolve() // 等換話結果回來
+    expect(controller.goToNextChapter()).toEqual({ ok: true })
+    expect(switchChapter).toHaveBeenCalledTimes(2)
+  })
+
+  it('沒有下一話時 goToNextChapter 回傳 no-next-chapter', async () => {
+    const switchChapter = vi.fn()
+    await enter({ mode: 'single' }, { switchChapter })
+    expect(controller.goToNextChapter()).toEqual({ ok: false, reason: 'no-next-chapter' })
+    expect(switchChapter).not.toHaveBeenCalled()
   })
 
   it('條漫捲到底後按空白鍵發出 chapterend，不再捲動', async () => {
