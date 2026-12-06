@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
 import type { ChapterData, DetectResult } from '@/src/core/types'
 import { createController, createLayoutFor, type ControllerOptions } from '@/src/reader/controller'
 import type { DegradeHandle, DegradeOptions } from '@/src/reader/degrade'
-import type { Layout } from '@/src/reader/layouts/types'
+import { PAGE_CHANGE_EVENT, type Layout } from '@/src/reader/layouts/types'
 import type { ReaderHandle } from '@/src/reader/mount'
 
 const CHAPTER: ChapterData = {
@@ -384,5 +384,68 @@ describe('底部 HUD', () => {
     const { createHud, layout } = await setup()
     createHud.mock.calls[0]![3].onNavigate('next')
     expect(layout.next).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('節制預載', () => {
+  const PAGES = Array.from({ length: 6 }, (_, index) => ({
+    index,
+    src: `https://example.com/${index + 1}.jpg`,
+  }))
+
+  async function setup() {
+    const { mount } = fakeMount()
+    const sub = fakeSubscription()
+    const queue = { setWindow: vi.fn(), setMax: vi.fn(), destroy: vi.fn(), pending: 0 }
+    const preload = vi.fn<NonNullable<ControllerOptions['preload']>>(() => queue)
+    const { layout, createLayout, loadSettings } = layoutOptions()
+    const c = createController(
+      { kind: 'images', chapter: { ...CHAPTER, pages: PAGES } },
+      { mount, createLayout, loadSettings, preload, ...sub },
+    )
+    c.enter()
+    await flush()
+    const pageChange = (pages: number[]) =>
+      viewport.dispatchEvent(new CustomEvent(PAGE_CHANGE_EVENT, { detail: { pages } }))
+    return { c, sub, queue, preload, createLayout, layout, pageChange }
+  }
+
+  it('依讀到的設定設定上限，翻頁時預載目前頁之後的圖片', async () => {
+    const { queue, pageChange } = await setup()
+    expect(queue.setMax).toHaveBeenLastCalledWith(DEFAULT_SETTINGS.preloadCount)
+
+    pageChange([0])
+    expect(queue.setWindow).toHaveBeenLastCalledWith(PAGES.slice(1, 4).map((p) => p.src))
+
+    // 雙頁並排：從這組較後面的那一頁之後開始；配對完成前（空陣列）不更新
+    pageChange([2, 3])
+    expect(queue.setWindow).toHaveBeenLastCalledWith(PAGES.slice(4, 6).map((p) => p.src))
+    queue.setWindow.mockClear()
+    pageChange([])
+    expect(queue.setWindow).not.toHaveBeenCalled()
+  })
+
+  it('preloadCount 變更時更新上限', async () => {
+    const { queue, sub } = await setup()
+    sub.emit({ ...DEFAULT_SETTINGS, preloadCount: 3 })
+    expect(queue.setMax).toHaveBeenLastCalledWith(3)
+  })
+
+  it('預載取得的尺寸在重建版面時帶入，不改動偵測結果', async () => {
+    const { c, sub, preload, layout } = await setup()
+    preload.mock.calls[0]![0].onLoad!(PAGES[2]!.src, { width: 1600, height: 1200 })
+    sub.emit({ ...DEFAULT_SETTINGS, mode: 'spread' })
+    const rendered = vi.mocked(layout.render).mock.lastCall![0]
+    expect(rendered[2]).toEqual({ ...PAGES[2], width: 1600, height: 1200 })
+    expect(c.result.kind === 'images' && c.result.chapter.pages[2]!.width).toBeUndefined()
+  })
+
+  it('退出時釋放預載並停止監聽翻頁', async () => {
+    const { c, queue, pageChange } = await setup()
+    c.exit()
+    expect(queue.destroy).toHaveBeenCalledTimes(1)
+    queue.setWindow.mockClear()
+    pageChange([0])
+    expect(queue.setWindow).not.toHaveBeenCalled()
   })
 })

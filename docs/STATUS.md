@@ -94,7 +94,7 @@
 ## slice-5 預載與換話
 
 - [ ] **slice-5-1 節制預載** → `docs/slices/slice-5-1.md`
-  - [ ] 5-1-01 feat: 圖片預載佇列
+  - [x] 5-1-01 feat: 圖片預載佇列
   - [ ] 5-1-02 feat: 遠離視窗的頁面自動釋放
 - [ ] **slice-5-2 下一話預取與換話** → `docs/slices/slice-5-2.md`
   - [ ] 5-2-01 feat: 下一話資源預取

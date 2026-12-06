@@ -12,23 +12,26 @@
  * Alt＋滾輪局部放大見 zoom.ts；翻頁、重建版面、套用設定時還原為 1 倍。
  * 底部 HUD 見 hud.ts：版面建立時掛上，按翻頁鍵時淡入。
  * 「指給我看」產生新規則後以 `replace()` 換上新的偵測結果，再以 `notify()` 顯示頂部提示。
+ * 節制預載見 src/preload/image-queue.ts：每次 `pagechange` 把目前頁之後的圖片交給預載佇列，
+ * 預載取得的自然尺寸記在本次沉浸的頁面副本上，之後重建版面（切換模式）時就不必再量。
  */
 
 import type { ActionResponse } from '@/src/core/messages'
-import { DEFAULT_SETTINGS, type Settings } from '@/src/core/settings-schema'
+import { DEFAULT_SETTINGS, PRELOAD_COUNT_RANGE, type Settings } from '@/src/core/settings-schema'
 import {
   loadSettings as loadStoredSettings,
   subscribeSettings as subscribeStoredSettings,
 } from '@/src/core/settings-store'
 import type { DetectResult, ReaderMode } from '@/src/core/types'
 import { readerCanvases } from '@/src/engine/canvas-detect'
+import { createPreloadQueue } from '@/src/preload/image-queue'
 import { enterDegraded } from './degrade'
 import { createHud, type Hud } from './hud'
 import type { Keyboard } from './keyboard'
 import { createSingleLayout } from './layouts/single'
 import { createSpreadLayout } from './layouts/spread'
 import { createStripLayout } from './layouts/strip'
-import type { Layout } from './layouts/types'
+import { PAGE_CHANGE_EVENT, type Layout, type PageChangeEvent } from './layouts/types'
 import { mountReader, setReaderBackground } from './mount'
 import { CHAPTER_END_EVENT, isLastPage, scrollDelta, type NavAction } from './navigation'
 import { createZoom } from './zoom'
@@ -77,6 +80,7 @@ export interface ControllerOptions {
   createLayout?: (mode: ReaderMode, viewport: HTMLElement) => Layout
   zoom?: typeof createZoom
   hud?: typeof createHud
+  preload?: typeof createPreloadQueue
 }
 
 /** 依閱讀模式建立版面。 */
@@ -121,6 +125,7 @@ export function createController(
     createLayout = createLayoutFor,
     zoom: createZoomFor = createZoom,
     hud: createHudFor = createHud,
+    preload: createPreload = createPreloadQueue,
   }: ControllerOptions = {},
 ): ReaderController {
   interface Session {
@@ -164,7 +169,8 @@ export function createController(
           const reader = mount(result.chapter, doc)
           const zoom = createZoomFor(reader.viewport)
           const { chapter } = result
-          const { pages } = chapter
+          /** 本次沉浸的頁面副本：預載取得的尺寸記在這裡，不改動偵測結果。 */
+          const pages = chapter.pages.map((page) => ({ ...page }))
           /** 目前套用中的設定；版面建立前收到的變更先記在這裡。 */
           let applied: Settings | null = null
           let hud: Hud | null = null
@@ -172,6 +178,29 @@ export function createController(
           let hintTimers: ReturnType<typeof setTimeout>[] = []
           /** 版面建立前收到的 `notify()`，建立後才顯示（才能取代版面自己的提示）。 */
           let pendingNotice: string | null = null
+
+          const preload = createPreload({
+            max: DEFAULT_SETTINGS.preloadCount,
+            onLoad(src, size) {
+              for (const page of pages) {
+                if (page.src === src && !(page.width && page.height)) {
+                  page.width = size.width
+                  page.height = size.height
+                }
+              }
+            },
+          })
+
+          /** 目前頁之後的圖片交給預載佇列；先多給到上限張數，之後調高 `preloadCount` 時不必等翻頁。 */
+          function onPageChange(event: Event): void {
+            const shown = (event as PageChangeEvent).detail.pages
+            if (shown.length === 0) return // 雙頁並排配對完成前
+            const after = Math.max(...shown) + 1
+            preload.setWindow(
+              pages.slice(after, after + PRELOAD_COUNT_RANGE.max).map((page) => page.src),
+            )
+          }
+          reader.viewport.addEventListener(PAGE_CHANGE_EVENT, onPageChange)
 
           function hideHint(): void {
             for (const timer of hintTimers) clearTimeout(timer)
@@ -264,6 +293,7 @@ export function createController(
           function apply(settings: Settings): void {
             const previous = applied
             applied = settings
+            preload.setMax(settings.preloadCount)
             setReaderBackground(reader.viewport, settings.darkBackground)
             if (!current.layout || !previous) return
             zoom.reset()
@@ -298,6 +328,8 @@ export function createController(
             end() {
               hideHint()
               unsubscribe()
+              reader.viewport.removeEventListener(PAGE_CHANGE_EVENT, onPageChange)
+              preload.destroy()
               hud?.destroy()
               hud = null
               zoom.destroy()
@@ -312,6 +344,7 @@ export function createController(
               if (session !== current) return // 設定讀到前已退出
               // 讀取期間若已收到變更，以較新的變更為準
               applied ??= loaded
+              preload.setMax(applied.preloadCount)
               setReaderBackground(reader.viewport, applied.darkBackground)
               build(applied, 0)
             })

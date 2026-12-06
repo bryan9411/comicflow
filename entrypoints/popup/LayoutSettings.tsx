@@ -1,5 +1,5 @@
 import { useId } from 'preact/hooks'
-import { STRIP_WIDTH_RANGE, type Settings } from '@/src/core/settings-schema'
+import { PRELOAD_COUNT_RANGE, STRIP_WIDTH_RANGE, type Settings } from '@/src/core/settings-schema'
 import type { Direction, ReaderMode } from '@/src/core/types'
 import type { UpdateOptions } from '@/src/popup/useSettings'
 import { Segmented, type SegmentedOption } from '@/src/ui/components/Segmented'
@@ -18,6 +18,17 @@ const DIRECTION_OPTIONS: readonly SegmentedOption<Direction>[] = [
   { value: 'ltr', label: '左開 (LTR)' },
 ]
 
+type PreloadValue = `${number}`
+
+/** 節制預載 1～3 張（依 PRELOAD_COUNT_RANGE）；分段只寫數字，說明文字才放得下一行。 */
+const PRELOAD_OPTIONS: readonly SegmentedOption<PreloadValue>[] = Array.from(
+  { length: PRELOAD_COUNT_RANGE.max - PRELOAD_COUNT_RANGE.min + 1 },
+  (_, i) => {
+    const count = PRELOAD_COUNT_RANGE.min + i
+    return { value: `${count}`, label: `${count}` }
+  },
+)
+
 const ONLY_SPREAD = '雙頁並排時可用'
 const ONLY_STRIP = '條漫模式時可用'
 
@@ -27,13 +38,15 @@ export interface LayoutSettingsProps {
 }
 
 /**
- * 排版設定：模式、翻頁方向、功能開關、條漫閱讀寬度。
+ * 排版設定：模式、翻頁方向、功能開關、條漫閱讀寬度、節制預載張數。
  * 只對某個模式有意義的項目在其他模式下淡化停用（不隱藏），說明改為「哪個模式可用」。
  */
 export function LayoutSettings({ settings, onChange }: LayoutSettingsProps) {
   const id = useId()
   const modeTitleId = `${id}-mode`
   const directionTitleId = `${id}-direction`
+  const preloadTitleId = `${id}-preload`
+  const preloadDescId = `${id}-preload-desc`
   const isStrip = settings.mode === 'strip'
   const isSpread = settings.mode === 'spread'
 
@@ -122,6 +135,28 @@ export function LayoutSettings({ settings, onChange }: LayoutSettingsProps) {
             description={isStrip ? undefined : ONLY_STRIP}
             disabled={!isStrip}
             onChange={(stripWidth, final) => onChange({ stripWidth }, { throttle: !final })}
+          />
+        </div>
+        <div
+          class="layout__item layout__row"
+          role="group"
+          aria-labelledby={preloadTitleId}
+          aria-describedby={preloadDescId}
+        >
+          <span class="cf-toggle__text">
+            <span id={preloadTitleId} class="cf-toggle__label">
+              節制預載
+            </span>
+            <span id={preloadDescId} class="cf-toggle__desc">
+              僅暫存於記憶體 · 保留原站紀錄
+            </span>
+          </span>
+          <Segmented
+            ariaLabel="節制預載張數"
+            options={PRELOAD_OPTIONS}
+            value={`${settings.preloadCount}`}
+            width="fit"
+            onChange={(count) => onChange({ preloadCount: Number(count) })}
           />
         </div>
       </div>
