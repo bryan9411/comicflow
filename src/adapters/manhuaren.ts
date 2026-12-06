@@ -9,7 +9,7 @@
  */
 
 import type { ChapterData, DetectResult, PageImage } from '@/src/core/types'
-import { chapterTitle } from '@/src/engine/detect'
+import { chapterInfo } from '@/src/engine/detect'
 import { extractNewImgs, PACKER_SIGNATURE, unpackPacker } from './packer'
 import type { SiteAdapter } from './types'
 
@@ -67,7 +67,7 @@ export function parseTitle(title: string): Pick<ChapterData, 'title' | 'chapterL
   const [work = '', chapter = ''] = title.replace(/\s+/g, ' ').trim().split('_')
   const name = work.replace(WORK_SUFFIX, '').trim()
   const label = chapter.split(',')[0]!.trim()
-  if (!name || !label) return { title: chapterTitle(title) }
+  if (!name || !label) return chapterInfo(title)
   return { title: name, chapterLabel: label }
 }
 

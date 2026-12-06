@@ -4,7 +4,7 @@
  */
 
 import type { ChapterData } from '@/src/core/types'
-import { chapterTitle } from './detect'
+import { chapterInfo } from './detect'
 import { MIN_WIDTH, measure } from './image-candidates'
 import { resolveImageSrc, resolveNoscriptImages } from './lazy-src'
 import { findNextChapterUrl, findPrevChapterUrl } from './next-link'
@@ -76,7 +76,7 @@ export function forceCapture(doc: Document, url: string): ForceCaptureResult {
   return {
     ok: true,
     chapter: {
-      title: chapterTitle(doc.title),
+      ...chapterInfo(doc.title),
       pages,
       ...(nextUrl && { nextUrl }),
       ...(prevUrl && { prevUrl }),

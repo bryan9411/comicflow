@@ -62,7 +62,8 @@ describe('forceCapture', () => {
   it('標記來源為強制擷取，並帶上標題與下一話連結', () => {
     if (!result.ok) throw new Error('expected images')
     expect(result.chapter.source).toBe('force')
-    expect(result.chapter.title).toBe('海賊王 第 5 話')
+    expect(result.chapter.title).toBe('海賊王')
+    expect(result.chapter.chapterLabel).toBe('第 5 話')
     expect(result.chapter.nextUrl).toBe('https://www.example.com/comic/123/6')
   })
 

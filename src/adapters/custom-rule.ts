@@ -3,7 +3,7 @@
  */
 
 import type { DetectResult, PageImage, SiteRule } from '@/src/core/types'
-import { chapterTitle } from '@/src/engine/detect'
+import { chapterInfo } from '@/src/engine/detect'
 import { measure } from '@/src/engine/image-candidates'
 import { resolveImageSrc } from '@/src/engine/lazy-src'
 import { findNextChapterUrl, findPrevChapterUrl } from '@/src/engine/next-link'
@@ -173,7 +173,7 @@ export function customRuleAdapter(rule: SiteRule): SiteAdapter {
       return Promise.resolve({
         kind: 'images',
         chapter: {
-          title: chapterTitle(doc.title),
+          ...chapterInfo(doc.title),
           pages,
           ...(nextUrl && { nextUrl }),
           ...(prevUrl && { prevUrl }),

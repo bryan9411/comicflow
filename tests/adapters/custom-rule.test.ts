@@ -141,7 +141,8 @@ describe('customRuleAdapter', () => {
     const result = await customRuleAdapter(rule).detect(parse(customRuleHtml), new URL(BASE))
     if (result.kind !== 'images') throw new Error(result.kind)
     expect(result.chapter).toMatchObject({
-      title: '自訂規則漫畫 第 8 話',
+      title: '自訂規則漫畫',
+      chapterLabel: '第 8 話',
       nextUrl: `${ORIGIN}/comic/9/9`,
       prevUrl: `${ORIGIN}/comic/9/7`,
       source: 'custom',
