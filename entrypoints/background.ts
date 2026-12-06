@@ -1,3 +1,4 @@
+import { listenReinject } from '@/src/core/reinject'
 import { SITES_KEY, syncContentScripts, type SyncOptions } from '@/src/core/site-registry'
 
 function sync(options?: SyncOptions): void {
@@ -19,4 +20,6 @@ export default defineBackground(() => {
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && SITES_KEY in changes) sync()
   })
+  // 未記住的網站換話後，在同一分頁重新注入閱讀器（監聽須在頂層同步註冊）
+  listenReinject()
 })
