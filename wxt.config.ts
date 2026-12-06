@@ -13,5 +13,14 @@ export default defineConfig({
     permissions: ['activeTab', 'scripting', 'storage'],
     // 安裝時不顯示警告；只在使用者按「記住此網站」時針對單一網站來源請求。
     optional_host_permissions: ['https://*/*', 'http://*/*'],
+    // icons 由 WXT 從 public/icon/ 自動帶入；工具列圖示需另外指定。
+    action: {
+      default_icon: {
+        16: 'icon/16.png',
+        32: 'icon/32.png',
+        48: 'icon/48.png',
+        128: 'icon/128.png',
+      },
+    },
   },
 })

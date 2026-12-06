@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- ComicFlow：深墨底上翻開的跨頁；右頁以一道斜分鏡切出緋紅格與琥珀格（已預載的下一格）。 -->
+  <defs>
+    <clipPath id="right-page">
+      <path d="M68 38 Q90 24 113 30 L113 98 Q90 92 68 106 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#121215"/>
+  <path d="M15 30 Q38 24 60 38 L60 106 Q38 92 15 98 Z" fill="#E11D48"/>
+  <g clip-path="url(#right-page)">
+    <path d="M60 0 H128 V46 L60 82 Z" fill="#E11D48"/>
+    <path d="M60 94 L128 58 V128 H60 Z" fill="#F59E0B"/>
+  </g>
+</svg>
