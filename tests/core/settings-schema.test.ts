@@ -20,7 +20,7 @@ describe('normalizeSettings', () => {
   it('預設值符合規格', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       mode: 'strip',
-      direction: 'rtl',
+      direction: 'ltr',
       autoEnter: true,
       darkBackground: true,
       unifyWidth: true,
@@ -70,7 +70,7 @@ describe('normalizeSettings', () => {
       preloadCount: Number.NaN,
     })
     expect(s.mode).toBe('strip')
-    expect(s.direction).toBe('rtl')
+    expect(s.direction).toBe('ltr')
     expect(s.autoEnter).toBe(true)
     expect(s.stripWidth).toBe(760)
     expect(s.preloadCount).toBe(2)

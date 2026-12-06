@@ -41,7 +41,7 @@ export const PRELOAD_COUNT_RANGE: NumberRange = { min: 1, max: 3, step: 1 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   mode: 'strip',
-  direction: 'rtl',
+  direction: 'ltr',
   autoEnter: true,
   darkBackground: true,
   unifyWidth: true,
